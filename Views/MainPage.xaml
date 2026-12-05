@@ -96,41 +96,56 @@
                                     FontSize="16"
                                     FontWeight="SemiBold" />
 
-                                <TextBlock
-                                    Text="{Binding DriveFormat}"
-                                    FontSize="12"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                
-                                <TextBlock
-                                    Text="Completed"
-                                    Foreground="{ThemeResource SystemFillColorSuccessBrush}"
-                                    FontSize="12"
-                                    FontWeight="SemiBold"
-                                    HorizontalAlignment="Right"
-                                    Visibility="{Binding IsProcessed}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
 
-                                <TextBlock
-                                    Text="Scanning"
-                                    Foreground="{ThemeResource SystemFillColorCautionBrush}"
-                                    FontSize="12"
-                                    FontWeight="SemiBold"
-                                    HorizontalAlignment="Right"
-                                    Visibility="{Binding IsScanning}" />
+                                    <TextBlock
+                                        Text="{Binding DriveFormat}"
+                                        FontSize="12"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                                    <Grid Grid.Column="1">
+                                        <TextBlock
+                                            Text="Completed"
+                                            Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Visibility="{Binding IsProcessed}" />
+
+                                        <TextBlock
+                                            Text="Scanning"
+                                            Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Visibility="{Binding IsScanning}" />
+                                    </Grid>
+                                </Grid>
 
                                 <ProgressBar
                                     Height="6"
                                     Maximum="100"
                                     Value="{Binding UsedPercentage}" />
 
-                                <TextBlock
-                                    Text="{Binding StorageDescription}"
-                                    FontSize="12"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
 
-                                <TextBlock
-                                    Text="{Binding FilesProcessedDescription}"
-                                    FontSize="12"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock
+                                        Text="{Binding StorageDescription}"
+                                        FontSize="12"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        Text="{Binding FilesProcessedDescription}"
+                                        FontSize="12"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </Grid>
                             </StackPanel>
                         </Grid>
                     </Border>
