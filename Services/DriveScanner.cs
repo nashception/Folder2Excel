@@ -100,9 +100,7 @@ public sealed class DriveScanner
                 if (record is not null)
                 {
                     fileCount++;
-
-                    if (fileCount % 100 == 0)
-                        progress?.Report(fileCount);
+                    progress?.Report(fileCount);
 
                     yield return record;
                 }
