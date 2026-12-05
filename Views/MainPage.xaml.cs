@@ -13,6 +13,7 @@ public sealed partial class MainPage : Page
     private readonly FolderPickerService _folderPickerService = new();
     private readonly DriveScanner _driveScanner = new();
     private readonly ExcelExporter _excelExporter = new();
+    private CancellationTokenSource? _cancellationTokenSource;
 
     public MainPage()
     {
@@ -25,6 +26,11 @@ public sealed partial class MainPage : Page
         _drives = _driveDiscovery.GetDrives();
         DriveList.ItemsSource = _drives;
         UpdateSelectionButton();
+    }
+
+    private void OnCancelClicked(object sender, RoutedEventArgs e)
+    {
+        _cancellationTokenSource?.Cancel();
     }
 
     private void OnDriveSelectionChanged(object sender, RoutedEventArgs e)
@@ -54,6 +60,10 @@ public sealed partial class MainPage : Page
             return;
 
         GenerateButton.IsEnabled = false;
+        _cancellationTokenSource = new CancellationTokenSource();
+        CancelButton.IsEnabled = true;
+
+        var cancellationToken = _cancellationTokenSource.Token;
         ExportProgress.Value = 0;
 
         try
@@ -79,7 +89,11 @@ public sealed partial class MainPage : Page
 
                 var fileCount = await Task.Run(() =>
                 {
-                    var files = _driveScanner.Scan(drive.RootPath, progress).ToList();
+                    var files = _driveScanner
+                        .Scan(drive.RootPath, progress, cancellationToken)
+                        .ToList();
+
+                    cancellationToken.ThrowIfCancellationRequested();
 
                     _excelExporter.Export(
                         outputPath,
@@ -98,13 +112,22 @@ public sealed partial class MainPage : Page
             ExportProgress.Value = 100;
             StatusText.Text = "Export completed.";
         }
+        catch (OperationCanceledException)
+        {
+            StatusText.Text = "Export cancelled.";
+        }
         catch (Exception ex)
         {
             StatusText.Text = $"Export failed: {ex.Message}";
         }
         finally
         {
+            ExportProgress.IsIndeterminate = false;
+            CancelButton.IsEnabled = false;
             GenerateButton.IsEnabled = true;
+
+            _cancellationTokenSource?.Dispose();
+            _cancellationTokenSource = null;
         }
     }
 

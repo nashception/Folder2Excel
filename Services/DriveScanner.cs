@@ -6,7 +6,8 @@ public sealed class DriveScanner
 {
     public IEnumerable<FileRecord> Scan(
         string rootPath,
-        IProgress<int>? progress = null)
+        IProgress<int>? progress = null,
+        CancellationToken cancellationToken = default)
     {
         var pendingDirectories = new Stack<string>();
         pendingDirectories.Push(rootPath);
@@ -14,6 +15,7 @@ public sealed class DriveScanner
         var fileCount = 0;
         while (pendingDirectories.Count > 0)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var currentDirectory = pendingDirectories.Pop();
 
             string[] subdirectories;
@@ -33,6 +35,7 @@ public sealed class DriveScanner
 
             foreach (var directory in subdirectories)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 try
                 {
                     var attributes = File.GetAttributes(directory);
@@ -70,6 +73,7 @@ public sealed class DriveScanner
 
             foreach (var file in files)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 FileRecord? record = null;
 
                 try

@@ -107,6 +107,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <StackPanel Spacing="6">
@@ -124,8 +125,16 @@
             </StackPanel>
 
             <Button
-                x:Name="GenerateButton"
+                x:Name="CancelButton"
                 Grid.Column="1"
+                Content="Cancel"
+                IsEnabled="False"
+                Margin="0,0,8,0"
+                Click="OnCancelClicked" />
+
+            <Button
+                x:Name="GenerateButton"
+                Grid.Column="2"
                 Content="Generate Excel files"
                 VerticalAlignment="Center"
                 Click="OnGenerateClicked" />
