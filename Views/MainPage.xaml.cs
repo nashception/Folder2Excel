@@ -14,17 +14,24 @@ public sealed partial class MainPage : Page
     private readonly DriveScanner _driveScanner = new();
     private readonly ExcelExporter _excelExporter = new();
     private CancellationTokenSource? _cancellationTokenSource;
+    private readonly DriveIconService _driveIconService = new();
 
     public MainPage()
     {
         InitializeComponent();
-        LoadDrives();
+        _ = LoadDrivesAsync();
     }
 
-    private void LoadDrives()
+    private async Task LoadDrivesAsync()
     {
         _drives = _driveDiscovery.GetDrives();
         DriveList.ItemsSource = _drives;
+
+        await Task.WhenAll(_drives.Select(async drive =>
+        {
+            drive.Icon = await _driveIconService.GetIconAsync(drive.RootPath);
+        }));
+
         UpdateSelectionButton();
     }
 
@@ -131,9 +138,9 @@ public sealed partial class MainPage : Page
         }
     }
 
-    private void OnRefreshClicked(object sender, RoutedEventArgs e)
+    private async void OnRefreshClicked(object sender, RoutedEventArgs e)
     {
-        LoadDrives();
+        await LoadDrivesAsync();
     }
 
     private void OnSelectAllClicked(object sender, RoutedEventArgs e)

@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+﻿using Microsoft.UI.Xaml.Media;
+using System.ComponentModel;
 
 namespace Folder2Excel.Models;
 
@@ -12,6 +13,7 @@ public sealed class DriveEntry : INotifyPropertyChanged
     public long AvailableFreeSpace { get; init; }
     public DriveType DriveType { get; init; }
     private bool _selected;
+    private ImageSource? _icon;
 
     public bool Selected
     {
@@ -25,6 +27,18 @@ public sealed class DriveEntry : INotifyPropertyChanged
             PropertyChanged?.Invoke(
                 this,
                 new PropertyChangedEventArgs(nameof(Selected)));
+        }
+    }
+
+    public ImageSource? Icon
+    {
+        get => _icon;
+        set
+        {
+            _icon = value;
+            PropertyChanged?.Invoke(
+                this,
+                new PropertyChangedEventArgs(nameof(Icon)));
         }
     }
 
