@@ -108,6 +108,17 @@
                                 Text="{Binding StorageDescription}"
                                 FontSize="12"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                            <TextBlock
+                                Text="{Binding FilesProcessedDescription}"
+                                FontSize="12"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                            <TextBlock
+                                Text="{Binding ProcessingStatus}"
+                                FontSize="12"
+                                FontWeight="SemiBold"
+                                Foreground="Green" />
                         </StackPanel>
                     </Grid>
                 </DataTemplate>

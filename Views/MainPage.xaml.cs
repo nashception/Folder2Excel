@@ -80,10 +80,17 @@ public sealed partial class MainPage : Page
             
             var tasks = selectedDrives.Select(drive =>
             {
+                var driveProgress = new Dictionary<string, int>();
                 var progress = new Progress<int>(count =>
                 {
+                    drive.FilesProcessed = count;
+
+                    driveProgress[drive.RootPath] = count;
+
+                    var totalFiles = driveProgress.Values.Sum();
+
                     StatusText.Text =
-                        $"Processing {drive.Name} — {count:N0} files found...";
+                        $"Scanning {totalFiles:N0} files across {selectedDrives.Count} drives...";
                 });
 
                 return Task.Run(() =>
@@ -113,9 +120,10 @@ public sealed partial class MainPage : Page
 
             var results = await Task.WhenAll(tasks);
 
-
             foreach (var result in results)
             {
+                result.Drive.IsProcessed = true;
+
                 StatusText.Text =
                     $"Exported {result.Count:N0} files from {result.Drive.Name}.";
             }
