@@ -76,7 +76,6 @@ public sealed partial class MainPage : Page
         try
         {
             ExportProgress.IsIndeterminate = true;
-
             
             var tasks = selectedDrives.Select(drive =>
             {
@@ -122,14 +121,15 @@ public sealed partial class MainPage : Page
 
             foreach (var result in results)
             {
+                result.Drive.FilesProcessed = result.Count;
                 result.Drive.IsProcessed = true;
-
-                StatusText.Text =
-                    $"Exported {result.Count:N0} files from {result.Drive.Name}.";
             }
 
+            var totalFiles = results.Sum(result => result.Count);
+
             ExportProgress.Value = 100;
-            StatusText.Text = "Export completed.";
+            StatusText.Text =
+                $"Exported {totalFiles:N0} files across {results.Length} drives.";
         }
         catch (OperationCanceledException)
         {
