@@ -7,6 +7,7 @@ namespace Folder2Excel.Views;
 public sealed partial class MainPage : Page
 {
     private readonly DriveDiscovery _driveDiscovery = new();
+    private IReadOnlyList<Folder2Excel.Models.DriveEntry> _drives = [];
 
     public MainPage()
     {
@@ -16,7 +17,16 @@ public sealed partial class MainPage : Page
 
     private void LoadDrives()
     {
-        DriveList.ItemsSource = _driveDiscovery.GetDrives();
+        _drives = _driveDiscovery.GetDrives();
+        DriveList.ItemsSource = _drives;
+    }
+    
+    private void OnSelectAllClicked(object sender, RoutedEventArgs e)
+    {
+        foreach (var drive in _drives)
+        {
+            drive.Selected = true;
+        }
     }
 
     private void OnRefreshClicked(object sender, RoutedEventArgs e)

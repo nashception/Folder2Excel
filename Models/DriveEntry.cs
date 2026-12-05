@@ -1,6 +1,8 @@
-﻿namespace Folder2Excel.Models;
+﻿using System.ComponentModel;
 
-public sealed class DriveEntry
+namespace Folder2Excel.Models;
+
+public sealed class DriveEntry : INotifyPropertyChanged
 {
     public string Name { get; init; } = string.Empty;
     public string RootPath { get; init; } = string.Empty;
@@ -9,7 +11,24 @@ public sealed class DriveEntry
     public long TotalSize { get; init; }
     public long AvailableFreeSpace { get; init; }
     public DriveType DriveType { get; init; }
-    public bool Selected { get; set; }
+    private bool _selected;
+
+    public bool Selected
+    {
+        get => _selected;
+        set
+        {
+            if (_selected == value)
+                return;
+
+            _selected = value;
+            PropertyChanged?.Invoke(
+                this,
+                new PropertyChangedEventArgs(nameof(Selected)));
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
     
     public double UsedPercentage =>
         TotalSize > 0

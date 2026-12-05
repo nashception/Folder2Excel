@@ -32,6 +32,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <TextBlock
@@ -39,9 +40,15 @@
                 FontSize="20"
                 FontWeight="SemiBold"
                 VerticalAlignment="Center" />
-
+            
             <Button
                 Grid.Column="1"
+                Content="Select all"
+                Click="OnSelectAllClicked"
+                Margin="0,0,8,0" />
+
+            <Button
+                Grid.Column="2"
                 Content="Refresh"
                 Click="OnRefreshClicked" />
         </Grid>
