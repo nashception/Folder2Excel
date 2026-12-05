@@ -86,17 +86,9 @@ public sealed partial class MainPage : Page
             
             var tasks = selectedDrives.Select(drive =>
             {
-                var driveProgress = new Dictionary<string, int>();
                 var progress = new Progress<int>(count =>
                 {
                     drive.FilesProcessed = count;
-
-                    driveProgress[drive.RootPath] = count;
-
-                    var totalFiles = driveProgress.Values.Sum();
-
-                    StatusText.Text =
-                        $"Scanning {totalFiles:N0} files across {selectedDrives.Count} drives...";
                 });
 
                 return Task.Run(() =>
@@ -124,6 +116,9 @@ public sealed partial class MainPage : Page
                 }, cancellationToken);
             }).ToList();
 
+            var remainingDrives = selectedDrives.Count;
+            StatusText.Text = $"Processing {remainingDrives} drives...";
+
             var results = await Task.WhenAll(
                 tasks.Select(async task =>
                 {
@@ -132,6 +127,12 @@ public sealed partial class MainPage : Page
                     result.Drive.IsScanning = false;
                     result.Drive.FilesProcessed = result.Count;
                     result.Drive.IsProcessed = true;
+
+                    remainingDrives--;
+
+                    StatusText.Text = remainingDrives == 1
+                        ? "Processing 1 drive..."
+                        : $"Processing {remainingDrives} drives...";
 
                     return result;
                 }));
@@ -152,6 +153,7 @@ public sealed partial class MainPage : Page
         finally
         {
             ExportProgress.IsIndeterminate = false;
+            ExportProgress.Value = 0;
             CancelButton.IsEnabled = false;
             GenerateButton.IsEnabled = true;
 
