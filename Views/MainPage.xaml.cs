@@ -24,9 +24,14 @@ public sealed partial class MainPage : Page
     {
         _drives = _driveDiscovery.GetDrives();
         DriveList.ItemsSource = _drives;
+        UpdateSelectionButton();
     }
-    
-    
+
+    private void OnDriveSelectionChanged(object sender, RoutedEventArgs e)
+    {
+        UpdateSelectionButton();
+    }
+
     private async void OnGenerateClicked(object sender, RoutedEventArgs e)
     {
         var selectedDrives = _drives
@@ -107,12 +112,24 @@ public sealed partial class MainPage : Page
     {
         LoadDrives();
     }
-    
+
     private void OnSelectAllClicked(object sender, RoutedEventArgs e)
     {
+        var selectAll = _drives.Any(drive => !drive.Selected);
+
         foreach (var drive in _drives)
         {
-            drive.Selected = true;
+            drive.Selected = selectAll;
         }
+
+        UpdateSelectionButton();
+    }
+
+    private void UpdateSelectionButton()
+    {
+        SelectAllButton.Content =
+            _drives.All(drive => drive.Selected)
+                ? "Deselect all"
+                : "Select all";
     }
 }

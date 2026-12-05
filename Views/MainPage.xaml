@@ -43,6 +43,7 @@
                 VerticalAlignment="Center" />
 
             <Button
+                x:Name="SelectAllButton"
                 Grid.Column="1"
                 Content="Select all"
                 Click="OnSelectAllClicked"
@@ -69,7 +70,9 @@
 
                         <CheckBox
                             VerticalAlignment="Center"
-                            IsChecked="{Binding Selected, Mode=TwoWay}" />
+                            IsChecked="{Binding Selected, Mode=TwoWay}"
+                            Checked="OnDriveSelectionChanged"
+                            Unchecked="OnDriveSelectionChanged" />
 
                         <StackPanel
                             Grid.Column="1"
