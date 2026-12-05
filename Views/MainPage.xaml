@@ -144,7 +144,8 @@
                                         Grid.Column="1"
                                         Text="{Binding FilesProcessedDescription}"
                                         FontSize="12"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Visibility="{Binding FilesProcessedVisibility}" />
                                 </Grid>
                             </StackPanel>
                         </Grid>

@@ -24,6 +24,10 @@ public sealed class DriveEntry : INotifyPropertyChanged
         IsProcessed ? "Completed" :
         IsScanning ? "Scanning" :
         "";
+    public Visibility FilesProcessedVisibility =>
+        IsScanning || IsProcessed
+            ? Visibility.Visible
+            : Visibility.Collapsed;
 
     public ImageSource? Icon
     {
@@ -50,6 +54,10 @@ public sealed class DriveEntry : INotifyPropertyChanged
             PropertyChanged?.Invoke(
                 this,
                 new PropertyChangedEventArgs(nameof(FilesProcessedDescription)));
+
+            PropertyChanged?.Invoke(
+                this,
+                new PropertyChangedEventArgs(nameof(FilesProcessedVisibility)));
         }
     }
 
@@ -66,6 +74,10 @@ public sealed class DriveEntry : INotifyPropertyChanged
             PropertyChanged?.Invoke(
                 this,
                 new PropertyChangedEventArgs(nameof(ProcessingStatus)));
+
+            PropertyChanged?.Invoke(
+                this,
+                new PropertyChangedEventArgs(nameof(FilesProcessedVisibility)));
         }
     }
 
