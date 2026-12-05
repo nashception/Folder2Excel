@@ -9,6 +9,7 @@ namespace Folder2Excel
     public partial class App : Application
     {
         private Window window = Window.Current;
+        public Window MainWindow => window;
 
         /// <summary>
         /// Initializes the singleton application object.  This is the first line of authored code
