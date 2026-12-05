@@ -65,15 +65,28 @@ public sealed partial class MainPage : Page
                     folder.Path,
                     $"{driveName}_Inventory.xlsx");
 
-                await Task.Run(() =>
+                ExportProgress.IsIndeterminate = true;
+
+                var progress = new Progress<int>(count =>
                 {
-                    var files = _driveScanner.Scan(drive.RootPath);
+                    StatusText.Text = $"Processing {drive.Name} — {count:N0} files found...";
+                });
+
+                var fileCount = await Task.Run(() =>
+                {
+                    var files = _driveScanner.Scan(drive.RootPath, progress).ToList();
 
                     _excelExporter.Export(
                         outputPath,
                         drive.Name,
                         files);
+
+                    return files.Count;
                 });
+
+                ExportProgress.IsIndeterminate = false;
+
+                StatusText.Text = $"Exported {fileCount:N0} files from {drive.Name}.";
                 ExportProgress.Value += 100.0 / selectedDrives.Count;
             }
 

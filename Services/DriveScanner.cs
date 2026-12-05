@@ -4,11 +4,14 @@ namespace Folder2Excel.Services;
 
 public sealed class DriveScanner
 {
-    public IEnumerable<FileRecord> Scan(string rootPath)
+    public IEnumerable<FileRecord> Scan(
+        string rootPath,
+        IProgress<int>? progress = null)
     {
         var pendingDirectories = new Stack<string>();
         pendingDirectories.Push(rootPath);
 
+        var fileCount = 0;
         while (pendingDirectories.Count > 0)
         {
             var currentDirectory = pendingDirectories.Pop();
@@ -92,6 +95,11 @@ public sealed class DriveScanner
 
                 if (record is not null)
                 {
+                    fileCount++;
+
+                    if (fileCount % 100 == 0)
+                        progress?.Report(fileCount);
+
                     yield return record;
                 }
             }
