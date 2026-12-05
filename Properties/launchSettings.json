@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Folder2Excel (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "Folder2Excel (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
