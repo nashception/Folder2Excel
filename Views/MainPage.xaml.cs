@@ -49,9 +49,9 @@ public sealed partial class MainPage : Page
         {
             var files = _driveScanner.Scan(drive.RootPath);
 
-            var driveName = drive.RootPath
-                .TrimEnd(Path.DirectorySeparatorChar)
-                .Replace(":", "");
+            var driveName = string.IsNullOrWhiteSpace(drive.VolumeLabel)
+                ? drive.RootPath.TrimEnd(Path.DirectorySeparatorChar)
+                : drive.VolumeLabel;
 
             var outputPath = Path.Combine(
                 folder.Path,
