@@ -49,6 +49,7 @@ public sealed partial class MainPage : Page
             return;
 
         GenerateButton.IsEnabled = false;
+        ExportProgress.Value = 0;
 
         try
         {
@@ -73,8 +74,10 @@ public sealed partial class MainPage : Page
                         drive.Name,
                         files);
                 });
+                ExportProgress.Value += 100.0 / selectedDrives.Count;
             }
 
+            ExportProgress.Value = 100;
             StatusText.Text = "Export completed.";
         }
         catch (Exception ex)
