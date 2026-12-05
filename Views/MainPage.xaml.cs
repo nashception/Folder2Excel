@@ -34,7 +34,10 @@ public sealed partial class MainPage : Page
             .ToList();
 
         if (selectedDrives.Count == 0)
+        {
+            StatusText.Text = "Please select at least one drive.";
             return;
+        }
 
         var window = ((App)Application.Current).MainWindow;
         var windowHandle = WindowNative.GetWindowHandle(window);
@@ -45,10 +48,10 @@ public sealed partial class MainPage : Page
         if (folder is null)
             return;
 
+        StatusText.Text = "Generating Excel files...";
+
         foreach (var drive in selectedDrives)
         {
-            var files = _driveScanner.Scan(drive.RootPath);
-
             var driveName = string.IsNullOrWhiteSpace(drive.VolumeLabel)
                 ? drive.RootPath.TrimEnd(Path.DirectorySeparatorChar)
                 : drive.VolumeLabel;
@@ -57,11 +60,18 @@ public sealed partial class MainPage : Page
                 folder.Path,
                 $"{driveName}_Inventory.xlsx");
 
-            _excelExporter.Export(
-                outputPath,
-                drive.Name,
-                files);
+            await Task.Run(() =>
+            {
+                var files = _driveScanner.Scan(drive.RootPath);
+
+                _excelExporter.Export(
+                    outputPath,
+                    drive.Name,
+                    files);
+            });
         }
+
+        StatusText.Text = "Export completed.";
     }
 
 

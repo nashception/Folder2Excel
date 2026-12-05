@@ -100,11 +100,24 @@
         </ListView>
 
         <!-- Generate button -->
-        <Button
-            Grid.Row="3"
-            Content="Generate Excel files"
-            HorizontalAlignment="Right"
-            Click="OnGenerateClicked" />
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock
+                x:Name="StatusText"
+                Text="Ready"
+                VerticalAlignment="Center"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+            <Button
+                Grid.Column="1"
+                Content="Generate Excel files"
+                HorizontalAlignment="Right"
+                Click="OnGenerateClicked" />
+        </Grid>
 
     </Grid>
 </Page>
