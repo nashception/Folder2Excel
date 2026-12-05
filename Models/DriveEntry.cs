@@ -29,6 +29,10 @@ public sealed class DriveEntry : INotifyPropertyChanged
         IsProcessed
             ? new SolidColorBrush(Colors.Green)
             : new SolidColorBrush(Colors.DodgerBlue);
+    public Brush SelectionBackground =>
+        Selected
+            ? new SolidColorBrush(Colors.LightGray)
+            : new SolidColorBrush(Colors.Transparent);
 
     public bool Selected
     {
@@ -42,6 +46,10 @@ public sealed class DriveEntry : INotifyPropertyChanged
             PropertyChanged?.Invoke(
                 this,
                 new PropertyChangedEventArgs(nameof(Selected)));
+            
+            PropertyChanged?.Invoke(
+                this,
+                new PropertyChangedEventArgs(nameof(SelectionBackground)));
         }
     }
 

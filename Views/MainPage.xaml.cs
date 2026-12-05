@@ -2,7 +2,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using WinRT.Interop;
 using Windows.Storage;
+using Folder2Excel.Models;
 using Folder2Excel.Services;
+using Microsoft.UI.Xaml.Input;
 
 namespace Folder2Excel.Views;
 
@@ -40,9 +42,13 @@ public sealed partial class MainPage : Page
         _cancellationTokenSource?.Cancel();
     }
 
-    private void OnDriveSelectionChanged(object sender, RoutedEventArgs e)
+    private void OnDriveRowTapped(object sender, TappedRoutedEventArgs e)
     {
-        UpdateSelectionButton();
+        if (sender is Grid grid && grid.DataContext is DriveEntry drive)
+        {
+            drive.Selected = !drive.Selected;
+            UpdateSelectionButton();
+        }
     }
 
     private async void OnGenerateClicked(object sender, RoutedEventArgs e)

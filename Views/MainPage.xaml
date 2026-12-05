@@ -62,7 +62,11 @@
             SelectionMode="None">
             <ListView.ItemTemplate>
                 <DataTemplate>
-                    <Grid Padding="12" ColumnSpacing="16">
+                    <Grid
+                        Padding="12"
+                        ColumnSpacing="16"
+                        Background="{Binding SelectionBackground}"
+                        Tapped="OnDriveRowTapped">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
@@ -72,18 +76,11 @@
                             Orientation="Horizontal"
                             VerticalAlignment="Center"
                             Spacing="12">
-
                             <Image
                                 Source="{Binding Icon}"
                                 Width="32"
                                 Height="32"
                                 Stretch="Uniform" />
-
-                            <CheckBox
-                                VerticalAlignment="Center"
-                                IsChecked="{Binding Selected, Mode=TwoWay}"
-                                Checked="OnDriveSelectionChanged"
-                                Unchecked="OnDriveSelectionChanged" />
                         </StackPanel>
 
                         <StackPanel
