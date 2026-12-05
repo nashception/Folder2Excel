@@ -102,11 +102,20 @@
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 
                                 <TextBlock
-                                    Text="{Binding ProcessingStatus}"
-                                    Foreground="{Binding ProcessingStatusBrush}"
+                                    Text="Completed"
+                                    Foreground="{ThemeResource SystemFillColorSuccessBrush}"
                                     FontSize="12"
                                     FontWeight="SemiBold"
-                                    HorizontalAlignment="Right" />
+                                    HorizontalAlignment="Right"
+                                    Visibility="{Binding IsProcessed}" />
+
+                                <TextBlock
+                                    Text="Scanning"
+                                    Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    HorizontalAlignment="Right"
+                                    Visibility="{Binding IsScanning}" />
 
                                 <ProgressBar
                                     Height="6"

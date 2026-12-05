@@ -24,10 +24,6 @@ public sealed class DriveEntry : INotifyPropertyChanged
         IsProcessed ? "Completed" :
         IsScanning ? "Scanning" :
         "";
-    public Brush ProcessingStatusBrush =>
-        IsProcessed
-            ? new SolidColorBrush(Colors.Green)
-            : new SolidColorBrush(Colors.DodgerBlue);
 
     public ImageSource? Icon
     {
@@ -70,10 +66,6 @@ public sealed class DriveEntry : INotifyPropertyChanged
             PropertyChanged?.Invoke(
                 this,
                 new PropertyChangedEventArgs(nameof(ProcessingStatus)));
-
-            PropertyChanged?.Invoke(
-                this,
-                new PropertyChangedEventArgs(nameof(ProcessingStatusBrush)));
         }
     }
 
@@ -90,10 +82,6 @@ public sealed class DriveEntry : INotifyPropertyChanged
             PropertyChanged?.Invoke(
                 this,
                 new PropertyChangedEventArgs(nameof(ProcessingStatus)));
-
-            PropertyChanged?.Invoke(
-                this,
-                new PropertyChangedEventArgs(nameof(ProcessingStatusBrush)));
         }
     }
 
