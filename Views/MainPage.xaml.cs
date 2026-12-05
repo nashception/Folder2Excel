@@ -76,6 +76,13 @@ public sealed partial class MainPage : Page
         try
         {
             ExportProgress.IsIndeterminate = true;
+
+            foreach (var selectedDrive in selectedDrives)
+            {
+                selectedDrive.FilesProcessed = 0;
+                selectedDrive.IsProcessed = false;
+                selectedDrive.IsScanning = true;
+            }
             
             var tasks = selectedDrives.Select(drive =>
             {
@@ -117,17 +124,20 @@ public sealed partial class MainPage : Page
                 }, cancellationToken);
             }).ToList();
 
-            var results = await Task.WhenAll(tasks);
+            var results = await Task.WhenAll(
+                tasks.Select(async task =>
+                {
+                    var result = await task;
 
-            foreach (var result in results)
-            {
-                result.Drive.FilesProcessed = result.Count;
-                result.Drive.IsProcessed = true;
-            }
+                    result.Drive.IsScanning = false;
+                    result.Drive.FilesProcessed = result.Count;
+                    result.Drive.IsProcessed = true;
+
+                    return result;
+                }));
 
             var totalFiles = results.Sum(result => result.Count);
 
-            ExportProgress.Value = 100;
             StatusText.Text =
                 $"Exported {totalFiles:N0} files across {results.Length} drives.";
         }
@@ -144,6 +154,11 @@ public sealed partial class MainPage : Page
             ExportProgress.IsIndeterminate = false;
             CancelButton.IsEnabled = false;
             GenerateButton.IsEnabled = true;
+
+            foreach (var selectedDrive in selectedDrives)
+            {
+                selectedDrive.IsScanning = false;
+            }
 
             _cancellationTokenSource?.Dispose();
             _cancellationTokenSource = null;

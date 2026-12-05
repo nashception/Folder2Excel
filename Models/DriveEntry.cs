@@ -16,10 +16,14 @@ public sealed class DriveEntry : INotifyPropertyChanged
     private ImageSource? _icon;
     private int _filesProcessed;
     private bool _isProcessed;
+    private bool _isScanning;
+
     public string FilesProcessedDescription =>
         $"{FilesProcessed:N0} files found";
     public string ProcessingStatus =>
-        IsProcessed ? "Completed" : "";
+        IsProcessed ? "Completed" :
+        IsScanning ? "Scanning" :
+        "";
 
     public bool Selected
     {
@@ -73,6 +77,22 @@ public sealed class DriveEntry : INotifyPropertyChanged
             PropertyChanged?.Invoke(
                 this,
                 new PropertyChangedEventArgs(nameof(IsProcessed)));
+
+            PropertyChanged?.Invoke(
+                this,
+                new PropertyChangedEventArgs(nameof(ProcessingStatus)));
+        }
+    }
+
+    public bool IsScanning
+    {
+        get => _isScanning;
+        set
+        {
+            _isScanning = value;
+            PropertyChanged?.Invoke(
+                this,
+                new PropertyChangedEventArgs(nameof(IsScanning)));
 
             PropertyChanged?.Invoke(
                 this,
