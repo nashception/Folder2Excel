@@ -75,27 +75,27 @@ public sealed partial class MainPage : Page
 
         try
         {
-            foreach (var drive in selectedDrives)
+            ExportProgress.IsIndeterminate = true;
+
+            
+            var tasks = selectedDrives.Select(drive =>
             {
-                StatusText.Text = $"Processing {drive.Name}...";
-
-                var driveName = string.IsNullOrWhiteSpace(drive.VolumeLabel)
-                    ? drive.RootPath.TrimEnd(Path.DirectorySeparatorChar)
-                    : drive.VolumeLabel;
-
-                var outputPath = Path.Combine(
-                    folder.Path,
-                    $"{driveName}_Inventory.xlsx");
-
-                ExportProgress.IsIndeterminate = true;
-
                 var progress = new Progress<int>(count =>
                 {
-                    StatusText.Text = $"Processing {drive.Name} — {count:N0} files found...";
+                    StatusText.Text =
+                        $"Processing {drive.Name} — {count:N0} files found...";
                 });
 
-                var fileCount = await Task.Run(() =>
+                return Task.Run(() =>
                 {
+                    var driveName = string.IsNullOrWhiteSpace(drive.VolumeLabel)
+                        ? drive.RootPath.TrimEnd(Path.DirectorySeparatorChar)
+                        : drive.VolumeLabel;
+
+                    var outputPath = Path.Combine(
+                        folder.Path,
+                        $"{driveName}_Inventory.xlsx");
+
                     var files = _driveScanner
                         .Scan(drive.RootPath, progress, cancellationToken)
                         .ToList();
@@ -107,13 +107,17 @@ public sealed partial class MainPage : Page
                         drive.Name,
                         files);
 
-                    return files.Count;
-                });
+                    return (Drive: drive, Count: files.Count);
+                }, cancellationToken);
+            }).ToList();
 
-                ExportProgress.IsIndeterminate = false;
+            var results = await Task.WhenAll(tasks);
 
-                StatusText.Text = $"Exported {fileCount:N0} files from {drive.Name}.";
-                ExportProgress.Value += 100.0 / selectedDrives.Count;
+
+            foreach (var result in results)
+            {
+                StatusText.Text =
+                    $"Exported {result.Count:N0} files from {result.Drive.Name}.";
             }
 
             ExportProgress.Value = 100;
