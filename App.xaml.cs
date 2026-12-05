@@ -29,6 +29,7 @@ namespace Folder2Excel
         {
             window ??= new Window();
             window.ExtendsContentIntoTitleBar = false;
+            window.AppWindow.TitleBar.PreferredTheme = TitleBarTheme.UseDefaultAppMode;
 
             if (window.AppWindow.Presenter is OverlappedPresenter presenter)
             {

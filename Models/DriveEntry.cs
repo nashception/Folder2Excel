@@ -13,7 +13,6 @@ public sealed class DriveEntry : INotifyPropertyChanged
     public long TotalSize { get; init; }
     public long AvailableFreeSpace { get; init; }
     public DriveType DriveType { get; init; }
-    private bool _selected;
     private ImageSource? _icon;
     private int _filesProcessed;
     private bool _isProcessed;
@@ -29,29 +28,6 @@ public sealed class DriveEntry : INotifyPropertyChanged
         IsProcessed
             ? new SolidColorBrush(Colors.Green)
             : new SolidColorBrush(Colors.DodgerBlue);
-    public Brush SelectionBackground =>
-        Selected
-            ? new SolidColorBrush(Colors.LightGray)
-            : new SolidColorBrush(Colors.Transparent);
-
-    public bool Selected
-    {
-        get => _selected;
-        set
-        {
-            if (_selected == value)
-                return;
-
-            _selected = value;
-            PropertyChanged?.Invoke(
-                this,
-                new PropertyChangedEventArgs(nameof(Selected)));
-            
-            PropertyChanged?.Invoke(
-                this,
-                new PropertyChangedEventArgs(nameof(SelectionBackground)));
-        }
-    }
 
     public ImageSource? Icon
     {

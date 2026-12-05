@@ -44,38 +44,15 @@ public sealed partial class MainPage : Page
         _cancellationTokenSource?.Cancel();
     }
 
-    private void OnDriveRowPointerEntered(object sender, PointerRoutedEventArgs e)
+    private void OnDriveSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (sender is Border border &&
-            border.DataContext is DriveEntry drive &&
-            !drive.Selected)
-        {
-            border.Background = new SolidColorBrush(Colors.LightGray);
-        }
-    }
-
-    private void OnDriveRowPointerExited(object sender, PointerRoutedEventArgs e)
-    {
-        if (sender is Border border &&
-            border.DataContext is DriveEntry drive)
-        {
-            border.Background = drive.SelectionBackground;
-        }
-    }
-
-    private void OnDriveRowTapped(object sender, TappedRoutedEventArgs e)
-    {
-        if (sender is Grid grid && grid.DataContext is DriveEntry drive)
-        {
-            drive.Selected = !drive.Selected;
-            UpdateSelectionButton();
-        }
+        UpdateSelectionButton();
     }
 
     private async void OnGenerateClicked(object sender, RoutedEventArgs e)
     {
-        var selectedDrives = _drives
-            .Where(drive => drive.Selected)
+        var selectedDrives = DriveList.SelectedItems
+            .Cast<DriveEntry>()
             .ToList();
 
         if (selectedDrives.Count == 0)
@@ -201,11 +178,13 @@ public sealed partial class MainPage : Page
 
     private void OnSelectAllClicked(object sender, RoutedEventArgs e)
     {
-        var selectAll = _drives.Any(drive => !drive.Selected);
-
-        foreach (var drive in _drives)
+        if (DriveList.SelectedItems.Count == _drives.Count)
         {
-            drive.Selected = selectAll;
+            DriveList.SelectedItems.Clear();
+        }
+        else
+        {
+            DriveList.SelectAll();
         }
 
         UpdateSelectionButton();
@@ -214,7 +193,7 @@ public sealed partial class MainPage : Page
     private void UpdateSelectionButton()
     {
         SelectAllButton.Content =
-            _drives.All(drive => drive.Selected)
+            _drives.Count > 0 && DriveList.SelectedItems.Count == _drives.Count
                 ? "Deselect all"
                 : "Select all";
     }
