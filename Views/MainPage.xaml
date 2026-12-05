@@ -113,6 +113,7 @@
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
             <Button
+                x:Name="GenerateButton"
                 Grid.Column="1"
                 Content="Generate Excel files"
                 HorizontalAlignment="Right"

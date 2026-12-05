@@ -48,6 +48,7 @@ public sealed partial class MainPage : Page
         if (folder is null)
             return;
 
+        GenerateButton.IsEnabled = false;
         StatusText.Text = "Generating Excel files...";
 
         foreach (var drive in selectedDrives)
@@ -72,6 +73,7 @@ public sealed partial class MainPage : Page
         }
 
         StatusText.Text = "Export completed.";
+        GenerateButton.IsEnabled = true;
     }
 
 
