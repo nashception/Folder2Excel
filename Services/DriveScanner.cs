@@ -1,4 +1,5 @@
 ﻿using System.Collections.Concurrent;
+using System.IO.Enumeration;
 using System.Threading.Channels;
 using Folder2Excel.Models;
 
@@ -8,6 +9,14 @@ public sealed class DriveScanner
 {
     private static readonly int WorkerCount =
         Environment.ProcessorCount;
+
+    private readonly record struct EntryInfo(
+        string FullPath,
+        string Name,
+        bool IsDirectory,
+        bool IsReparsePoint,
+        long Length,
+        DateTime LastModified);
 
     public IEnumerable<FileRecord> Scan(
         string rootPath,
@@ -37,69 +46,62 @@ public sealed class DriveScanner
                 {
                     try
                     {
-                        foreach (var subdirectory in
-                                 Directory.EnumerateDirectories(directory))
+                        var options = new EnumerationOptions
+                        {
+                            RecurseSubdirectories = false,
+                            IgnoreInaccessible = true,
+                            ReturnSpecialDirectories = false,
+                            AttributesToSkip = 0
+                        };
+
+                        var entries = new FileSystemEnumerable<EntryInfo>(
+                            directory,
+                            (ref FileSystemEntry entry) => new EntryInfo(
+                                entry.ToFullPath(),
+                                entry.FileName.ToString(),
+                                entry.IsDirectory,
+                                (entry.Attributes & FileAttributes.ReparsePoint) != 0,
+                                entry.Length,
+                                entry.LastWriteTimeUtc.LocalDateTime),
+                            options);
+
+                        foreach (var entry in entries)
                         {
                             cancellationToken.ThrowIfCancellationRequested();
 
-                            try
+                            if (entry.IsDirectory)
                             {
-                                var attributes = File.GetAttributes(subdirectory);
-
-                                if ((attributes & FileAttributes.ReparsePoint) != 0)
-                                    continue;
-
-                                Interlocked.Increment(ref pendingDirectories);
-                                await directories.Writer.WriteAsync(
-                                    subdirectory,
-                                    cancellationToken);
-                            }
-                            catch (UnauthorizedAccessException)
-                            {
-                                // Skip inaccessible directories.
-                            }
-                            catch (IOException)
-                            {
-                                // Skip directories that are no longer accessible.
-                            }
-                        }
-
-                        foreach (var file in Directory.EnumerateFiles(directory))
-                        {
-                            cancellationToken.ThrowIfCancellationRequested();
-
-                            try
-                            {
-                                var info = new FileInfo(file);
-
-                                files.Add(new FileRecord(
-                                    info.Name,
-                                    Path.GetRelativePath(
-                                        rootPath,
-                                        Path.GetDirectoryName(file)!),
-                                    info.Extension,
-                                    info.Length,
-                                    info.LastWriteTime));
-
-                                Interlocked.Increment(ref fileCount);
-
-                                var now = Environment.TickCount64;
-                                var last = Interlocked.Read(ref lastProgressReport);
-
-                                if (now - last >= 100 &&
-                                    Interlocked.CompareExchange(
-                                        ref lastProgressReport, now, last) == last)
+                                if (!entry.IsReparsePoint)
                                 {
-                                    progress?.Report(Volatile.Read(ref fileCount));
+                                    Interlocked.Increment(ref pendingDirectories);
+
+                                    await directories.Writer.WriteAsync(
+                                        entry.FullPath,
+                                        cancellationToken);
                                 }
+
+                                continue;
                             }
-                            catch (UnauthorizedAccessException)
+
+                            files.Add(new FileRecord(
+                                entry.Name,
+                                Path.GetRelativePath(
+                                    rootPath,
+                                    Path.GetDirectoryName(entry.FullPath)!),
+                                Path.GetExtension(entry.Name),
+                                entry.Length,
+                                entry.LastModified));
+
+                            Interlocked.Increment(ref fileCount);
+
+                            var now = Environment.TickCount64;
+                            var last = Interlocked.Read(ref lastProgressReport);
+
+                            if (now - last >= 100 &&
+                                Interlocked.CompareExchange(
+                                    ref lastProgressReport, now, last) == last)
                             {
-                                // Skip inaccessible files.
-                            }
-                            catch (IOException)
-                            {
-                                // Skip files that are no longer accessible.
+                                progress?.Report(Volatile.Read(ref fileCount));
                             }
                         }
                     }
