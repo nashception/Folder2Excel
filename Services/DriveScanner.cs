@@ -75,11 +75,10 @@ public sealed class DriveScanner
 
                     record = new FileRecord(
                         info.Name,
-                        Path.GetRelativePath(rootPath, file),
+                        Path.GetRelativePath(rootPath, Path.GetDirectoryName(file)!),
                         info.Extension,
                         info.Length,
-                        info.LastWriteTime,
-                        info.FullName
+                        info.LastWriteTime
                     );
                 }
                 catch (UnauthorizedAccessException)

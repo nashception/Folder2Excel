@@ -5,6 +5,5 @@ public sealed record FileRecord(
     string RelativePath,
     string Extension,
     long SizeBytes,
-    DateTime LastModified,
-    string FullPath
+    DateTime LastModified
 );
