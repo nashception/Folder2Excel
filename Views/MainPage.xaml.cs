@@ -11,6 +11,8 @@ public sealed partial class MainPage : Page
     private readonly DriveDiscovery _driveDiscovery = new();
     private IReadOnlyList<Folder2Excel.Models.DriveEntry> _drives = [];
     private readonly FolderPickerService _folderPickerService = new();
+    private readonly DriveScanner _driveScanner = new();
+    private readonly ExcelExporter _excelExporter = new();
 
     public MainPage()
     {
@@ -24,8 +26,16 @@ public sealed partial class MainPage : Page
         DriveList.ItemsSource = _drives;
     }
     
+    
     private async void OnGenerateClicked(object sender, RoutedEventArgs e)
     {
+        var selectedDrives = _drives
+            .Where(drive => drive.Selected)
+            .ToList();
+
+        if (selectedDrives.Count == 0)
+            return;
+
         var window = ((App)Application.Current).MainWindow;
         var windowHandle = WindowNative.GetWindowHandle(window);
 
@@ -35,8 +45,25 @@ public sealed partial class MainPage : Page
         if (folder is null)
             return;
 
-        // We'll use this folder for the Excel files.
+        foreach (var drive in selectedDrives)
+        {
+            var files = _driveScanner.Scan(drive.RootPath);
+
+            var driveName = drive.RootPath
+                .TrimEnd(Path.DirectorySeparatorChar)
+                .Replace(":", "");
+
+            var outputPath = Path.Combine(
+                folder.Path,
+                $"{driveName}_Inventory.xlsx");
+
+            _excelExporter.Export(
+                outputPath,
+                drive.Name,
+                files);
+        }
     }
+
 
     private void OnRefreshClicked(object sender, RoutedEventArgs e)
     {
