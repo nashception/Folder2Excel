@@ -1,4 +1,5 @@
-﻿using Microsoft.UI.Xaml.Media;
+﻿using Microsoft.UI;
+using Microsoft.UI.Xaml.Media;
 using System.ComponentModel;
 
 namespace Folder2Excel.Models;
@@ -24,6 +25,10 @@ public sealed class DriveEntry : INotifyPropertyChanged
         IsProcessed ? "Completed" :
         IsScanning ? "Scanning" :
         "";
+    public Brush ProcessingStatusBrush =>
+        IsProcessed
+            ? new SolidColorBrush(Colors.Green)
+            : new SolidColorBrush(Colors.DodgerBlue);
 
     public bool Selected
     {
@@ -81,6 +86,10 @@ public sealed class DriveEntry : INotifyPropertyChanged
             PropertyChanged?.Invoke(
                 this,
                 new PropertyChangedEventArgs(nameof(ProcessingStatus)));
+
+            PropertyChanged?.Invoke(
+                this,
+                new PropertyChangedEventArgs(nameof(ProcessingStatusBrush)));
         }
     }
 
@@ -97,6 +106,10 @@ public sealed class DriveEntry : INotifyPropertyChanged
             PropertyChanged?.Invoke(
                 this,
                 new PropertyChangedEventArgs(nameof(ProcessingStatus)));
+
+            PropertyChanged?.Invoke(
+                this,
+                new PropertyChangedEventArgs(nameof(ProcessingStatusBrush)));
         }
     }
 
