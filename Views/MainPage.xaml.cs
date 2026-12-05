@@ -61,6 +61,7 @@ public sealed partial class MainPage : Page
                 folder.Path,
                 $"{driveName}_Inventory.xlsx");
 
+            StatusText.Text = $"Processing {drive.Name}...";
             await Task.Run(() =>
             {
                 var files = _driveScanner.Scan(drive.RootPath);
