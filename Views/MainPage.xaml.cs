@@ -4,7 +4,9 @@ using WinRT.Interop;
 using Windows.Storage;
 using Folder2Excel.Models;
 using Folder2Excel.Services;
+using Microsoft.UI;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 
 namespace Folder2Excel.Views;
 
@@ -40,6 +42,25 @@ public sealed partial class MainPage : Page
     private void OnCancelClicked(object sender, RoutedEventArgs e)
     {
         _cancellationTokenSource?.Cancel();
+    }
+
+    private void OnDriveRowPointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        if (sender is Border border &&
+            border.DataContext is DriveEntry drive &&
+            !drive.Selected)
+        {
+            border.Background = new SolidColorBrush(Colors.LightGray);
+        }
+    }
+
+    private void OnDriveRowPointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        if (sender is Border border &&
+            border.DataContext is DriveEntry drive)
+        {
+            border.Background = drive.SelectionBackground;
+        }
     }
 
     private void OnDriveRowTapped(object sender, TappedRoutedEventArgs e)

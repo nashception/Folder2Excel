@@ -62,63 +62,71 @@
             SelectionMode="None">
             <ListView.ItemTemplate>
                 <DataTemplate>
-                    <Grid
-                        Padding="12"
-                        ColumnSpacing="16"
+                    <Border
                         Background="{Binding SelectionBackground}"
-                        Tapped="OnDriveRowTapped">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+                        CornerRadius="6"
+                        Padding="4"
+                        PointerEntered="OnDriveRowPointerEntered"
+                        PointerExited="OnDriveRowPointerExited">
 
-                        <StackPanel
-                            Orientation="Horizontal"
-                            VerticalAlignment="Center"
-                            Spacing="12">
-                            <Image
-                                Source="{Binding Icon}"
-                                Width="32"
-                                Height="32"
-                                Stretch="Uniform" />
-                        </StackPanel>
+                        <Grid
+                            Padding="8"
+                            ColumnSpacing="16"
+                            Background="Transparent"
+                            Tapped="OnDriveRowTapped">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
 
-                        <StackPanel
-                            Grid.Column="1"
-                            Spacing="6">
-                            <TextBlock
-                                Text="{Binding Name}"
-                                FontSize="16"
-                                FontWeight="SemiBold" />
+                            <StackPanel
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center"
+                                Spacing="12">
+                                <Image
+                                    Source="{Binding Icon}"
+                                    Width="32"
+                                    Height="32"
+                                    Stretch="Uniform" />
+                            </StackPanel>
 
-                            <TextBlock
-                                Text="{Binding DriveFormat}"
-                                FontSize="12"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            
-                            <TextBlock
-                                Text="{Binding ProcessingStatus}"
-                                Foreground="{Binding ProcessingStatusBrush}"
-                                FontSize="12"
-                                FontWeight="SemiBold"
-                                HorizontalAlignment="Right" />
+                            <StackPanel
+                                Grid.Column="1"
+                                Spacing="6">
+                                <TextBlock
+                                    Text="{Binding Name}"
+                                    FontSize="16"
+                                    FontWeight="SemiBold" />
 
-                            <ProgressBar
-                                Height="6"
-                                Maximum="100"
-                                Value="{Binding UsedPercentage}" />
+                                <TextBlock
+                                    Text="{Binding DriveFormat}"
+                                    FontSize="12"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                
+                                <TextBlock
+                                    Text="{Binding ProcessingStatus}"
+                                    Foreground="{Binding ProcessingStatusBrush}"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    HorizontalAlignment="Right" />
 
-                            <TextBlock
-                                Text="{Binding StorageDescription}"
-                                FontSize="12"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <ProgressBar
+                                    Height="6"
+                                    Maximum="100"
+                                    Value="{Binding UsedPercentage}" />
 
-                            <TextBlock
-                                Text="{Binding FilesProcessedDescription}"
-                                FontSize="12"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                    </Grid>
+                                <TextBlock
+                                    Text="{Binding StorageDescription}"
+                                    FontSize="12"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                                <TextBlock
+                                    Text="{Binding FilesProcessedDescription}"
+                                    FontSize="12"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>
