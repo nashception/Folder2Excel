@@ -49,34 +49,43 @@ public sealed partial class MainPage : Page
             return;
 
         GenerateButton.IsEnabled = false;
-        StatusText.Text = "Generating Excel files...";
 
-        foreach (var drive in selectedDrives)
+        try
         {
-            var driveName = string.IsNullOrWhiteSpace(drive.VolumeLabel)
-                ? drive.RootPath.TrimEnd(Path.DirectorySeparatorChar)
-                : drive.VolumeLabel;
-
-            var outputPath = Path.Combine(
-                folder.Path,
-                $"{driveName}_Inventory.xlsx");
-
-            StatusText.Text = $"Processing {drive.Name}...";
-            await Task.Run(() =>
+            foreach (var drive in selectedDrives)
             {
-                var files = _driveScanner.Scan(drive.RootPath);
+                StatusText.Text = $"Processing {drive.Name}...";
 
-                _excelExporter.Export(
-                    outputPath,
-                    drive.Name,
-                    files);
-            });
+                var driveName = string.IsNullOrWhiteSpace(drive.VolumeLabel)
+                    ? drive.RootPath.TrimEnd(Path.DirectorySeparatorChar)
+                    : drive.VolumeLabel;
+
+                var outputPath = Path.Combine(
+                    folder.Path,
+                    $"{driveName}_Inventory.xlsx");
+
+                await Task.Run(() =>
+                {
+                    var files = _driveScanner.Scan(drive.RootPath);
+
+                    _excelExporter.Export(
+                        outputPath,
+                        drive.Name,
+                        files);
+                });
+            }
+
+            StatusText.Text = "Export completed.";
         }
-
-        StatusText.Text = "Export completed.";
-        GenerateButton.IsEnabled = true;
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Export failed: {ex.Message}";
+        }
+        finally
+        {
+            GenerateButton.IsEnabled = true;
+        }
     }
-
 
     private void OnRefreshClicked(object sender, RoutedEventArgs e)
     {
