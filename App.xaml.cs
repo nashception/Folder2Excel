@@ -1,4 +1,5 @@
 using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 
 namespace Folder2Excel
@@ -29,6 +30,7 @@ namespace Folder2Excel
         {
             window ??= new Window();
             window.ExtendsContentIntoTitleBar = false;
+            window.SystemBackdrop = new MicaBackdrop();
             window.AppWindow.TitleBar.PreferredTheme = TitleBarTheme.UseDefaultAppMode;
 
             if (window.AppWindow.Presenter is OverlappedPresenter presenter)
