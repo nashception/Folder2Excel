@@ -121,6 +121,13 @@
                                             FontSize="12"
                                             FontWeight="SemiBold"
                                             Visibility="{Binding IsScanning}" />
+
+                                        <TextBlock
+                                            Text="Exporting"
+                                            Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Visibility="{Binding IsExporting}" />
                                     </Grid>
                                 </Grid>
 

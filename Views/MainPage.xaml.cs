@@ -111,12 +111,7 @@ public sealed partial class MainPage : Page
 
                     cancellationToken.ThrowIfCancellationRequested();
 
-                    _excelExporter.Export(
-                        outputPath,
-                        drive.Name,
-                        files);
-
-                    return (Drive: drive, Count: files.Count);
+                    return (Drive: drive, Count: files.Count, OutputPath: outputPath, Files: files);
                 }, cancellationToken);
             }).ToList();
 
@@ -130,13 +125,22 @@ public sealed partial class MainPage : Page
 
                     result.Drive.IsScanning = false;
                     result.Drive.FilesProcessed = result.Count;
+                    result.Drive.IsExporting = true;
+
+                    await Task.Run(() =>
+                        _excelExporter.Export(
+                            result.OutputPath,
+                            result.Drive.Name,
+                            result.Files));
+
+                    result.Drive.IsExporting = false;
                     result.Drive.IsProcessed = true;
 
                     remainingDrives--;
 
-                    StatusText.Text = remainingDrives == 1
-                        ? "Processing 1 drive..."
-                        : $"Processing {remainingDrives} drives...";
+                    StatusText.Text = remainingDrives == 1 
+                            ? "Processing 1 drive..." 
+                            : $"Processing {remainingDrives} drives...";
 
                     return result;
                 }));
