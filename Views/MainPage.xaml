@@ -1,38 +1,94 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+
 <Page
     x:Class="Folder2Excel.Views.MainPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:local="using:Folder2Excel"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
-    <Page.Content>
-        <StackPanel
-            HorizontalAlignment="Center"
-            Spacing="25"
-            VerticalAlignment="Center">
+
+    <Grid Padding="32" RowSpacing="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Spacing="6">
             <TextBlock
-                FontSize="24"
-                HorizontalAlignment="Center"
-                Style="{StaticResource MyLabel}"
-                Text="Hello, World!" />
+                Text="Folder2Excel"
+                FontSize="32"
+                FontWeight="SemiBold" />
+
             <TextBlock
-                FontSize="20"
-                HorizontalAlignment="Center"
-                Style="{StaticResource MyLabel}"
-                Text="Welcome to WinUI 3!" />
-            <TextBlock
-                x:Name="txtCount"
-                FontSize="16"
-                HorizontalAlignment="Center"
-                Style="{StaticResource MyLabel}"
-                Text="Current count: 0" />
-            <Button
-                Click="OnCountClicked"
-                Content="Click Me"
-                HorizontalAlignment="Center"
-                Style="{StaticResource PrimaryAction}" />
+                Text="Select the partitions you want to inventory."
+                FontSize="15"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
-    </Page.Content>
+
+        <!-- Section heading -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock
+                Text="Available drives"
+                FontSize="20"
+                FontWeight="SemiBold"
+                VerticalAlignment="Center" />
+
+            <Button
+                Grid.Column="1"
+                Content="Refresh"
+                Click="OnRefreshClicked" />
+        </Grid>
+
+        <!-- Drive list -->
+        <ListView
+            x:Name="DriveList"
+            Grid.Row="2"
+            SelectionMode="None">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Padding="12" ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <CheckBox
+                            VerticalAlignment="Center"
+                            IsChecked="{Binding Selected, Mode=TwoWay}" />
+
+                        <StackPanel
+                            Grid.Column="1"
+                            Spacing="6">
+                            <TextBlock
+                                Text="{Binding Name}"
+                                FontSize="16"
+                                FontWeight="SemiBold" />
+
+                            <TextBlock
+                                Text="{Binding DriveFormat}"
+                                FontSize="12"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                            <ProgressBar
+                                Height="6"
+                                Maximum="100"
+                                Value="{Binding UsedPercentage}" />
+
+                            <TextBlock
+                                Text="{Binding StorageDescription}"
+                                FontSize="12"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
 </Page>

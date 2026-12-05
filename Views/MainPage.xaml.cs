@@ -1,18 +1,26 @@
-namespace Folder2Excel.Views
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Folder2Excel.Services;
+
+namespace Folder2Excel.Views;
+
+public sealed partial class MainPage : Page
 {
-    /// <summary>
-    /// A simple page that can be used on its own or navigated to within a Frame.
-    /// </summary>
-    public partial class MainPage : Page
+    private readonly DriveDiscovery _driveDiscovery = new();
+
+    public MainPage()
     {
-        int count = 0;
+        InitializeComponent();
+        LoadDrives();
+    }
 
-        public MainPage()
-        {
-            this.InitializeComponent();
-        }
+    private void LoadDrives()
+    {
+        DriveList.ItemsSource = _driveDiscovery.GetDrives();
+    }
 
-        private void OnCountClicked(object sender, RoutedEventArgs e)
-            => txtCount.Text = $"Current count: {count++}";
+    private void OnRefreshClicked(object sender, RoutedEventArgs e)
+    {
+        LoadDrives();
     }
 }
