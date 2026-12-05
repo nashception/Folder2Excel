@@ -21,16 +21,21 @@ public sealed partial class MainPage : Page
         DriveList.ItemsSource = _drives;
     }
     
+    private void OnGenerateClicked(object sender, RoutedEventArgs e)
+    {
+        // Excel generation will be implemented next.
+    }
+
+    private void OnRefreshClicked(object sender, RoutedEventArgs e)
+    {
+        LoadDrives();
+    }
+    
     private void OnSelectAllClicked(object sender, RoutedEventArgs e)
     {
         foreach (var drive in _drives)
         {
             drive.Selected = true;
         }
-    }
-
-    private void OnRefreshClicked(object sender, RoutedEventArgs e)
-    {
-        LoadDrives();
     }
 }
