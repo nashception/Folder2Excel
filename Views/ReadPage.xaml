@@ -10,7 +10,10 @@
         </Grid.RowDefinitions>
 
         <!-- Top section -->
-        <Grid Grid.Row="0" ColumnSpacing="16">
+        <Grid
+            Grid.Row="0"
+            ColumnSpacing="16"
+            Margin="0,0,0,24">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="220" />
                 <ColumnDefinition Width="220" />
@@ -93,15 +96,27 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <TextBlock
-                Text="Files"
-                FontSize="18"
-                FontWeight="SemiBold"
-                Margin="0,0,0,12" />
+            <StackPanel
+                Orientation="Horizontal"
+                Spacing="12"
+                Margin="0,0,0,12">
+
+                <TextBlock
+                    Text="Files"
+                    FontSize="18"
+                    FontWeight="SemiBold" />
+
+                <TextBlock
+                    x:Name="ResultCountText"
+                    VerticalAlignment="Center"
+                    Opacity="0.7" />
+
+            </StackPanel>
 
             <ListView
                 Grid.Row="1"
-                x:Name="FilesList">
+                x:Name="FilesList"
+                Margin="0,0,0,16">
                 <ListView.ItemTemplate>
                     <DataTemplate>
                         <Grid ColumnSpacing="16">
@@ -122,15 +137,52 @@
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>
-            
-            <Button
+
+            <StackPanel
                 Grid.Row="2"
-                x:Name="LoadMoreButton"
-                Content="Load more"
+                Orientation="Horizontal"
                 HorizontalAlignment="Center"
-                Margin="0,12,0,0"
-                Click="OnLoadMoreClick"
-                Visibility="Collapsed" />
+                Spacing="8">
+
+                <Button
+                    x:Name="FirstPageButton"
+                    Content="First"
+                    Click="OnFirstPageClick" />
+
+                <Button
+                    x:Name="PreviousPageButton"
+                    Content="Previous"
+                    Click="OnPreviousPageClick" />
+
+                <TextBlock
+                    x:Name="PageInfoText"
+                    Width="280"
+                    TextAlignment="Center"
+                    VerticalAlignment="Center"
+                    Margin="8,0" />
+
+                <Button
+                    x:Name="NextPageButton"
+                    Content="Next"
+                    Click="OnNextPageClick" />
+
+                <Button
+                    x:Name="LastPageButton"
+                    Content="Last"
+                    Click="OnLastPageClick" />
+
+                <NumberBox
+                    x:Name="GoToPageBox"
+                    KeyDown="OnGoToPageBoxKeyDown"
+                    Width="200"
+                    Minimum="1"
+                    SpinButtonPlacementMode="Inline"
+                    PlaceholderText="Page" />
+
+                <Button
+                    Content="Go"
+                    Click="OnGoToPageClick" />
+            </StackPanel>
         </Grid>
     </Grid>
 </Page>

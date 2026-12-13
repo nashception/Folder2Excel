@@ -17,6 +17,54 @@ public sealed class InventoryDatabase
         }.ToString();
     }
 
+    public async Task ClearFileEntriesAsync(Guid driveEntryId)
+    {
+        await using var connection = new SqliteConnection(_connectionString);
+        await connection.OpenAsync();
+
+        var command = connection.CreateCommand();
+        command.CommandText = """
+                              DELETE FROM file_entries
+                              WHERE drive_id = $driveId;
+                              """;
+        command.Parameters.AddWithValue("$driveId", driveEntryId.ToByteArray());
+
+        await command.ExecuteNonQueryAsync();
+    }
+    
+    public async Task<long> CountSearchFilesAsync(
+        string? searchText,
+        Guid? categoryId = null,
+        Guid? driveEntryId = null)
+    {
+        await using var connection = new SqliteConnection(_connectionString);
+        await connection.OpenAsync();
+
+        var command = connection.CreateCommand();
+        command.CommandText = """
+                              SELECT COUNT(*)
+                              FROM file_entries f
+                              JOIN drive_entries d ON d.id = f.drive_id
+                              WHERE ($categoryId IS NULL OR d.category_id = $categoryId)
+                                AND ($driveId IS NULL OR d.id = $driveId)
+                                AND ($search IS NULL OR f.path LIKE $search);
+                              """;
+
+        command.Parameters.AddWithValue(
+            "$categoryId",
+            categoryId.HasValue ? categoryId.Value.ToByteArray() : DBNull.Value);
+
+        command.Parameters.AddWithValue(
+            "$driveId",
+            driveEntryId.HasValue ? driveEntryId.Value.ToByteArray() : DBNull.Value);
+
+        command.Parameters.AddWithValue(
+            "$search",
+            string.IsNullOrWhiteSpace(searchText) ? DBNull.Value : $"%{searchText}%");
+
+        return (long)(await command.ExecuteScalarAsync())!;
+    }
+
     public async Task InitializeAsync()
     {
         await using var connection = new SqliteConnection(_connectionString);
@@ -240,21 +288,6 @@ public sealed class InventoryDatabase
         await insertCommand.ExecuteNonQueryAsync();
 
         return id;
-    }
-
-    public async Task ClearFileEntriesAsync(Guid driveEntryId)
-    {
-        await using var connection = new SqliteConnection(_connectionString);
-        await connection.OpenAsync();
-
-        var command = connection.CreateCommand();
-        command.CommandText = """
-                              DELETE FROM file_entries
-                              WHERE drive_id = $driveId;
-                              """;
-        command.Parameters.AddWithValue("$driveId", driveEntryId.ToByteArray());
-
-        await command.ExecuteNonQueryAsync();
     }
 
     public async Task InsertFileEntryAsync(
