@@ -18,7 +18,7 @@
         <!-- Header -->
         <StackPanel Spacing="6">
             <TextBlock
-                Text="Folder2Excel"
+                Text="Folder Inventory"
                 FontSize="32"
                 FontWeight="SemiBold" />
 
@@ -157,11 +157,11 @@
                                             Visibility="{Binding IsScanning}" />
 
                                         <TextBlock
-                                            Text="Exporting"
+                                            Text="Saving"
                                             Foreground="{ThemeResource SystemFillColorCautionBrush}"
                                             FontSize="12"
                                             FontWeight="SemiBold"
-                                            Visibility="{Binding IsExporting}" />
+                                            Visibility="{Binding IsSaving}" />
                                     </Grid>
                                 </Grid>
 
@@ -210,7 +210,7 @@
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
                 <ProgressBar
-                    x:Name="ExportProgress"
+                    x:Name="ScanProgress"
                     Minimum="0"
                     Maximum="100"
                     Value="0"
@@ -228,7 +228,7 @@
             <Button
                 x:Name="GenerateButton"
                 Grid.Column="2"
-                Content="Generate Excel files"
+                Content="Scan selected folders"
                 VerticalAlignment="Center"
                 Click="OnGenerateClicked" />
         </Grid>

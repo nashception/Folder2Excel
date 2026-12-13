@@ -20,21 +20,21 @@ public sealed class DriveEntry : INotifyPropertyChanged
     private int _filesProcessed;
     private bool _isProcessed;
     private bool _isScanning;
-    private bool _isExporting;
+    private bool _IsSaving;
 
     public Visibility ExportingVisibility =>
-        IsExporting ? Visibility.Visible : Visibility.Collapsed;
+        IsSaving ? Visibility.Visible : Visibility.Collapsed;
 
     public string FilesProcessedDescription =>
         $"{FilesProcessed:N0} files found";
 
     public string ProcessingStatus =>
         IsProcessed ? "Completed" :
-        IsExporting ? "Exporting" :
+        IsSaving ? "Saving" :
         IsScanning ? "Scanning" : "";
 
     public Visibility FilesProcessedVisibility =>
-        IsScanning || IsExporting || IsProcessed
+        IsScanning || IsSaving || IsProcessed
             ? Visibility.Visible
             : Visibility.Collapsed;
 
@@ -106,19 +106,19 @@ public sealed class DriveEntry : INotifyPropertyChanged
         }
     }
 
-    public bool IsExporting
+    public bool IsSaving
     {
-        get => _isExporting;
+        get => _IsSaving;
         set
         {
-            if (_isExporting == value)
+            if (_IsSaving == value)
                 return;
 
-            _isExporting = value;
+            _IsSaving = value;
 
             PropertyChanged?.Invoke(
                 this,
-                new PropertyChangedEventArgs(nameof(IsExporting)));
+                new PropertyChangedEventArgs(nameof(IsSaving)));
 
             PropertyChanged?.Invoke(
                 this,

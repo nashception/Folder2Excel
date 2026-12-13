@@ -1,7 +1,6 @@
-using Windows.Storage;
+using Folder2Excel.Data;
 using Folder2Excel.Models;
 using Folder2Excel.Services;
-using WinRT.Interop;
 
 namespace Folder2Excel.Views;
 
@@ -9,17 +8,49 @@ public sealed partial class MainPage : Page
 {
     private readonly DriveDiscovery _driveDiscovery = new();
     private IReadOnlyList<DriveEntry> _drives = [];
-    private readonly FolderPickerService _folderPickerService = new();
     private readonly DriveScanner _driveScanner = new();
-    private readonly ExcelExporter _excelExporter = new();
     private CancellationTokenSource? _cancellationTokenSource;
     private readonly DriveIconService _driveIconService = new();
     private readonly FolderDiscovery _folderDiscovery = new();
+
+    private readonly InventoryDatabase _inventoryDatabase = new(GetDatabasePath());
+
+    private bool _databaseInitialized;
 
     public MainPage()
     {
         InitializeComponent();
         _ = LoadDrivesAsync();
+        _ = InitializeDatabaseAsync();
+    }
+
+    private static string GetDatabasePath()
+    {
+        var directory = AppContext.BaseDirectory;
+
+        return Path.Combine(directory, "app.db");
+    }
+
+    private static string GetDriveName(DriveEntry drive)
+    {
+        return string.IsNullOrWhiteSpace(drive.VolumeLabel)
+            ? drive.RootPath.TrimEnd(Path.DirectorySeparatorChar)
+            : drive.VolumeLabel;
+    }
+
+    private async Task InitializeDatabaseAsync()
+    {
+        try
+        {
+            await _inventoryDatabase.InitializeAsync();
+            _databaseInitialized = true;
+            GenerateButton.IsEnabled = true;
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Database initialization failed: {ex.Message}";
+            GenerateButton.IsEnabled = false;
+        }
     }
 
     private async Task LoadDrivesAsync()
@@ -66,6 +97,8 @@ public sealed partial class MainPage : Page
 
     private async void OnGenerateClicked(object sender, RoutedEventArgs e)
     {
+        if (!_databaseInitialized)
+            return;
         var selectedDrives = DriveList.SelectedItems
             .Cast<DriveEntry>()
             .ToList();
@@ -87,25 +120,16 @@ public sealed partial class MainPage : Page
             return;
         }
 
-        var window = ((App)Application.Current).MainWindow;
-        var windowHandle = WindowNative.GetWindowHandle(window);
-
-        StorageFolder? folder =
-            await _folderPickerService.PickFolderAsync(windowHandle);
-
-        if (folder is null)
-            return;
-
         GenerateButton.IsEnabled = false;
         _cancellationTokenSource = new CancellationTokenSource();
         CancelButton.IsEnabled = true;
 
         var cancellationToken = _cancellationTokenSource.Token;
-        ExportProgress.Value = 0;
+        ScanProgress.Value = 0;
 
         try
         {
-            ExportProgress.IsIndeterminate = true;
+            ScanProgress.IsIndeterminate = true;
 
             foreach (var selectedDrive in selectedDrives)
             {
@@ -118,19 +142,8 @@ public sealed partial class MainPage : Page
             {
                 var progress = new Progress<int>(count => { drive.FilesProcessed = count; });
 
-                return Task.Run(() =>
+                return Task.Run(async () =>
                 {
-                    var driveName = string.IsNullOrWhiteSpace(drive.VolumeLabel)
-                        ? drive.RootPath.TrimEnd(Path.DirectorySeparatorChar)
-                        : drive.VolumeLabel;
-                    driveName = string.Concat(
-                        driveName.Select(c =>
-                            Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
-
-                    var outputPath = Path.Combine(
-                        folder.Path,
-                        $"{driveName}_Inventory.xlsx");
-
                     var files = new List<FileRecord>();
 
                     foreach (var selectedFolder in selectedFolders.Where(f => f.Drive == drive))
@@ -143,11 +156,17 @@ public sealed partial class MainPage : Page
                             files.Count);
 
                         files.AddRange(folderFiles);
+
+                        await SaveFolderInventoryAsync(
+                            drive,
+                            selectedFolder,
+                            folderFiles.ToList(),
+                            cancellationToken);
                     }
 
                     cancellationToken.ThrowIfCancellationRequested();
 
-                    return (Drive: drive, Count: files.Count, OutputPath: outputPath, Files: files);
+                    return (Drive: drive, Count: files.Count);
                 }, cancellationToken);
             }).ToList();
 
@@ -161,15 +180,6 @@ public sealed partial class MainPage : Page
 
                     result.Drive.IsScanning = false;
                     result.Drive.FilesProcessed = result.Count;
-                    result.Drive.IsExporting = true;
-
-                    await Task.Run(() =>
-                        _excelExporter.Export(
-                            result.OutputPath,
-                            result.Drive.Name,
-                            result.Files));
-
-                    result.Drive.IsExporting = false;
                     result.Drive.IsProcessed = true;
 
                     remainingDrives--;
@@ -184,7 +194,7 @@ public sealed partial class MainPage : Page
             var totalFiles = results.Sum(result => result.Count);
 
             StatusText.Text =
-                $"Exported {totalFiles:N0} files across {results.Length} drives.";
+                $"Inventory updated: {totalFiles:N0} files across {results.Length} drives.";
         }
         catch (OperationCanceledException)
         {
@@ -196,8 +206,8 @@ public sealed partial class MainPage : Page
         }
         finally
         {
-            ExportProgress.IsIndeterminate = false;
-            ExportProgress.Value = 0;
+            ScanProgress.IsIndeterminate = false;
+            ScanProgress.Value = 0;
             CancelButton.IsEnabled = false;
             GenerateButton.IsEnabled = true;
 
@@ -228,6 +238,27 @@ public sealed partial class MainPage : Page
         }
 
         UpdateSelectionButton();
+    }
+
+    private async Task SaveFolderInventoryAsync(
+        DriveEntry drive,
+        FolderEntry folder,
+        IReadOnlyCollection<FileRecord> files,
+        CancellationToken cancellationToken)
+    {
+        var categoryId = await _inventoryDatabase.GetOrCreateCategoryAsync(
+            folder.Name);
+
+        var driveEntryId = await _inventoryDatabase.GetOrCreateDriveEntryAsync(
+            categoryId,
+            GetDriveName(drive),
+            drive.AvailableFreeSpace);
+
+        await _inventoryDatabase.ReplaceFileEntriesAsync(
+            driveEntryId,
+            drive.AvailableFreeSpace,
+            files,
+            cancellationToken);
     }
 
     private void UpdateSelectionButton()
