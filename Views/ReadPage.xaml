@@ -123,6 +123,7 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="180" />
                             </Grid.ColumnDefinitions>
 
                             <TextBlock
@@ -133,6 +134,12 @@
                                 Grid.Column="1"
                                 Text="{Binding FormattedSize}"
                                 VerticalAlignment="Center" />
+                            
+                            <TextBlock
+                                Grid.Column="2"
+                                Text="{Binding DriveName}"
+                                VerticalAlignment="Center"
+                                TextAlignment="Right" />
                         </Grid>
                     </DataTemplate>
                 </ListView.ItemTemplate>
