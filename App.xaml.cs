@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using Folder2Excel.Data;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
@@ -12,6 +14,11 @@ namespace Folder2Excel
         private Window window = Window.Current;
         public Window MainWindow => window;
 
+        public InventoryDatabase Database { get; } =
+            new(Path.Combine(AppContext.BaseDirectory, "app.db"));
+
+        public bool DatabaseInitialized { get; private set; }
+
         /// <summary>
         /// Initializes the singleton application object.  This is the first line of authored code
         /// executed, and as such is the logical equivalent of main() or WinMain().
@@ -21,13 +28,29 @@ namespace Folder2Excel
             this.InitializeComponent();
         }
 
+        private async Task InitializeDatabaseAsync()
+        {
+            await Database.InitializeAsync();
+            DatabaseInitialized = true;
+        }
+
         /// <summary>
         /// Invoked when the application is launched normally by the end user.  Other entry points
         /// will be used such as when the application is launched to open a specific file.
         /// </summary>
         /// <param name="e">Details about the launch request and process.</param>
-        protected override void OnLaunched(LaunchActivatedEventArgs e)
+        protected override async void OnLaunched(LaunchActivatedEventArgs e)
         {
+            try
+            {
+                await InitializeDatabaseAsync();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex);
+                throw;
+            }
+
             window ??= new Window();
             window.ExtendsContentIntoTitleBar = false;
             window.SystemBackdrop = new MicaBackdrop();
@@ -46,7 +69,7 @@ namespace Folder2Excel
                 window.Content = rootFrame;
             }
 
-            _ = rootFrame.Navigate(typeof(MainPage), e.Arguments);
+            _ = rootFrame.Navigate(typeof(ShellPage), e.Arguments);
             window.Activate();
         }
 

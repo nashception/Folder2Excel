@@ -4,7 +4,7 @@ using Folder2Excel.Services;
 
 namespace Folder2Excel.Views;
 
-public sealed partial class MainPage : Page
+public sealed partial class ScanPage : Page
 {
     private readonly DriveDiscovery _driveDiscovery = new();
     private IReadOnlyList<DriveEntry> _drives = [];
@@ -13,22 +13,12 @@ public sealed partial class MainPage : Page
     private readonly DriveIconService _driveIconService = new();
     private readonly FolderDiscovery _folderDiscovery = new();
 
-    private readonly InventoryDatabase _inventoryDatabase = new(GetDatabasePath());
+    private InventoryDatabase _inventoryDatabase => ((App)Application.Current).Database;
 
-    private bool _databaseInitialized;
-
-    public MainPage()
+    public ScanPage()
     {
         InitializeComponent();
         _ = LoadDrivesAsync();
-        _ = InitializeDatabaseAsync();
-    }
-
-    private static string GetDatabasePath()
-    {
-        var directory = AppContext.BaseDirectory;
-
-        return Path.Combine(directory, "app.db");
     }
 
     private static string GetDriveName(DriveEntry drive)
@@ -43,7 +33,6 @@ public sealed partial class MainPage : Page
         try
         {
             await _inventoryDatabase.InitializeAsync();
-            _databaseInitialized = true;
             GenerateButton.IsEnabled = true;
         }
         catch (Exception ex)
@@ -97,8 +86,6 @@ public sealed partial class MainPage : Page
 
     private async void OnGenerateClicked(object sender, RoutedEventArgs e)
     {
-        if (!_databaseInitialized)
-            return;
         var selectedDrives = DriveList.SelectedItems
             .Cast<DriveEntry>()
             .ToList();
