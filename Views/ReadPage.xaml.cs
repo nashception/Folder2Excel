@@ -25,6 +25,8 @@ public sealed partial class ReadPage : Page
     public ReadPage()
     {
         InitializeComponent();
+        EmptyStateText.Text = "Select a filter or enter a search term to browse files.";
+        EmptyStateText.Visibility = Visibility.Visible;
         Loaded += async (_, _) => await LoadCategoriesAsync();
     }
 
@@ -85,6 +87,9 @@ public sealed partial class ReadPage : Page
                 _currentOffset);
 
             FilesList.ItemsSource = files;
+            EmptyStateText.Visibility = files.Count == 0
+                ? Visibility.Visible
+                : Visibility.Collapsed;
 
             UpdatePagination();
         }
@@ -261,6 +266,14 @@ public sealed partial class ReadPage : Page
                 _currentOffset);
 
             FilesList.ItemsSource = files;
+            
+            EmptyStateText.Text = files.Count == 0
+                ? "No files found."
+                : "";
+
+            EmptyStateText.Visibility = files.Count == 0
+                ? Visibility.Visible
+                : Visibility.Collapsed;
 
             _currentOffset = files.Count;
 

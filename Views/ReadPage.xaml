@@ -179,6 +179,15 @@
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>
+            <TextBlock
+                x:Name="EmptyStateText"
+                Grid.Row="2"
+                Text="Select a filter or enter a search term to browse files."
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Opacity="0.6"
+                Visibility="Visible"
+                IsHitTestVisible="False" />
 
             <StackPanel
                 Grid.Row="3"
