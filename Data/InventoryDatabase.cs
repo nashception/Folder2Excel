@@ -343,4 +343,55 @@ public sealed class InventoryDatabase
 
         await transaction.CommitAsync(cancellationToken);
     }
+    
+    public async Task<IReadOnlyList<InventoryFile>> SearchFilesAsync(
+        string? searchText,
+        Guid? categoryId = null,
+        Guid? driveEntryId = null,
+        int limit = 100,
+        int offset = 0)
+    {
+        var files = new List<InventoryFile>();
+
+        await using var connection = new SqliteConnection(_connectionString);
+        await connection.OpenAsync();
+
+        var command = connection.CreateCommand();
+        command.CommandText = """
+                              SELECT f.path, f.weight, d.name
+                              FROM file_entries f
+                              JOIN drive_entries d ON d.id = f.drive_id
+                              WHERE ($categoryId IS NULL OR d.category_id = $categoryId)
+                                AND ($driveId IS NULL OR d.id = $driveId)
+                                AND ($search IS NULL OR f.path LIKE $search)
+                              LIMIT $limit OFFSET $offset;
+                              """;
+
+        command.Parameters.AddWithValue(
+            "$categoryId",
+            categoryId.HasValue ? categoryId.Value.ToByteArray() : DBNull.Value);
+
+        command.Parameters.AddWithValue(
+            "$driveId",
+            driveEntryId.HasValue ? driveEntryId.Value.ToByteArray() : DBNull.Value);
+
+        command.Parameters.AddWithValue(
+            "$search",
+            string.IsNullOrWhiteSpace(searchText) ? DBNull.Value : $"%{searchText}%");
+
+        command.Parameters.AddWithValue("$limit", limit);
+        command.Parameters.AddWithValue("$offset", offset);
+
+        await using var reader = await command.ExecuteReaderAsync();
+
+        while (await reader.ReadAsync())
+        {
+            files.Add(new InventoryFile(
+                reader.GetString(0),
+                reader.GetInt64(1),
+                reader.GetString(2)));
+        }
+
+        return files;
+    }
 }

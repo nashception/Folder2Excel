@@ -3,4 +3,134 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+    <Grid Padding="24" RowSpacing="0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Top section -->
+        <Grid Grid.Row="0" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Categories -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <TextBlock
+                    Text="Categories"
+                    FontSize="18"
+                    FontWeight="SemiBold"
+                    Margin="0,0,0,12" />
+
+                <ComboBox
+                    Grid.Row="1"
+                    x:Name="CategoriesList"
+                    DisplayMemberPath="Name"
+                    PlaceholderText="Select a category"
+                    HorizontalAlignment="Stretch"
+                    SelectionChanged="OnCategorySelectionChanged" />
+            </Grid>
+
+            <!-- Drives -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <TextBlock
+                    Text="Drives"
+                    FontSize="18"
+                    FontWeight="SemiBold"
+                    Margin="0,0,0,12" />
+
+                <ComboBox
+                    Grid.Row="1"
+                    x:Name="DrivesList"
+                    DisplayMemberPath="Name"
+                    PlaceholderText="Select a drive"
+                    HorizontalAlignment="Stretch"
+                    SelectionChanged="OnDriveSelectionChanged" />
+            </Grid>
+
+            <!-- Search -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <TextBlock
+                    Text="Search"
+                    FontSize="18"
+                    FontWeight="SemiBold"
+                    Margin="0,0,0,12" />
+
+                <AutoSuggestBox
+                    Grid.Row="1"
+                    x:Name="SearchBox"
+                    PlaceholderText="Search files..."
+                    QueryIcon="Find"
+                    VerticalAlignment="Top"
+                    QuerySubmitted="OnSearchQuerySubmitted"
+                    TextChanged="OnSearchTextChanged" />
+            </Grid>
+        </Grid>
+
+        <!-- Files -->
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock
+                Text="Files"
+                FontSize="18"
+                FontWeight="SemiBold"
+                Margin="0,0,0,12" />
+
+            <ListView
+                Grid.Row="1"
+                x:Name="FilesList">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock
+                                Text="{Binding Path}"
+                                VerticalAlignment="Center" />
+
+                            <TextBlock
+                                Grid.Column="1"
+                                Text="{Binding FormattedSize}"
+                                VerticalAlignment="Center" />
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+            
+            <Button
+                Grid.Row="2"
+                x:Name="LoadMoreButton"
+                Content="Load more"
+                HorizontalAlignment="Center"
+                Margin="0,12,0,0"
+                Click="OnLoadMoreClick"
+                Visibility="Collapsed" />
+        </Grid>
+    </Grid>
 </Page>
