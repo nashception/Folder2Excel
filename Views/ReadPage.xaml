@@ -58,7 +58,7 @@
                 <ComboBox
                     Grid.Row="1"
                     x:Name="DrivesList"
-                    DisplayMemberPath="Name"
+                    DisplayMemberPath="DisplayName"
                     PlaceholderText="Select a drive"
                     HorizontalAlignment="Stretch"
                     SelectionChanged="OnDriveSelectionChanged" />
@@ -92,14 +92,16 @@
         <Grid Grid.Row="1">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <StackPanel
-                Orientation="Horizontal"
-                Spacing="12"
-                Margin="0,0,0,12">
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
 
                 <TextBlock
                     Text="Files"
@@ -107,37 +109,70 @@
                     FontWeight="SemiBold" />
 
                 <TextBlock
+                    Grid.Column="1"
                     x:Name="ResultCountText"
                     VerticalAlignment="Center"
+                    HorizontalAlignment="Right"
                     Opacity="0.7" />
+            </Grid>
+            
+            <Grid Grid.Row="1" ColumnSpacing="16" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="1.5*" />
+                    <ColumnDefinition Width="4*" />
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
 
-            </StackPanel>
+                <TextBlock Text="Category" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1" Text="Drive" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="2" Text="Directory" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="3" Text="File" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="4" Text="Size" FontWeight="SemiBold" TextAlignment="Right" />
+            </Grid>
 
             <ListView
-                Grid.Row="1"
+                Grid.Row="2"
                 x:Name="FilesList"
                 Margin="0,0,0,16">
                 <ListView.ItemTemplate>
                     <DataTemplate>
                         <Grid ColumnSpacing="16">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="180" />
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="1.5*" />
+                                <ColumnDefinition Width="4*" />
+                                <ColumnDefinition Width="3*" />
+                                <ColumnDefinition Width="1*" />
                             </Grid.ColumnDefinitions>
 
                             <TextBlock
-                                Text="{Binding Path}"
-                                VerticalAlignment="Center" />
+                                Text="{Binding Category}"
+                                VerticalAlignment="Center"
+                                TextWrapping="Wrap" />
 
                             <TextBlock
                                 Grid.Column="1"
-                                Text="{Binding FormattedSize}"
-                                VerticalAlignment="Center" />
-                            
+                                Text="{Binding DriveName}"
+                                VerticalAlignment="Center"
+                                TextWrapping="Wrap" />
+
                             <TextBlock
                                 Grid.Column="2"
-                                Text="{Binding DriveName}"
+                                Text="{Binding Directory}"
+                                VerticalAlignment="Center"
+                                TextWrapping="Wrap" />
+
+                            <TextBlock
+                                Grid.Column="3"
+                                Text="{Binding FileName}"
+                                VerticalAlignment="Center"
+                                TextWrapping="Wrap" />
+
+                            <TextBlock
+                                Grid.Column="4"
+                                Text="{Binding FormattedSize}"
                                 VerticalAlignment="Center"
                                 TextAlignment="Right" />
                         </Grid>
@@ -146,7 +181,7 @@
             </ListView>
 
             <StackPanel
-                Grid.Row="2"
+                Grid.Row="3"
                 Orientation="Horizontal"
                 HorizontalAlignment="Center"
                 Spacing="8">

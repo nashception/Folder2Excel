@@ -17,25 +17,10 @@ public sealed class InventoryDatabase
         }.ToString();
     }
 
-    public async Task ClearFileEntriesAsync(Guid driveEntryId)
-    {
-        await using var connection = new SqliteConnection(_connectionString);
-        await connection.OpenAsync();
-
-        var command = connection.CreateCommand();
-        command.CommandText = """
-                              DELETE FROM file_entries
-                              WHERE drive_id = $driveId;
-                              """;
-        command.Parameters.AddWithValue("$driveId", driveEntryId.ToByteArray());
-
-        await command.ExecuteNonQueryAsync();
-    }
-    
     public async Task<long> CountSearchFilesAsync(
         string? searchText,
         Guid? categoryId = null,
-        Guid? driveEntryId = null)
+        string? driveName = null)
     {
         await using var connection = new SqliteConnection(_connectionString);
         await connection.OpenAsync();
@@ -46,7 +31,7 @@ public sealed class InventoryDatabase
                               FROM file_entries f
                               JOIN drive_entries d ON d.id = f.drive_id
                               WHERE ($categoryId IS NULL OR d.category_id = $categoryId)
-                                AND ($driveId IS NULL OR d.id = $driveId)
+                                AND ($driveName IS NULL OR d.name = $driveName)
                                 AND ($search IS NULL OR f.path LIKE $search);
                               """;
 
@@ -55,8 +40,8 @@ public sealed class InventoryDatabase
             categoryId.HasValue ? categoryId.Value.ToByteArray() : DBNull.Value);
 
         command.Parameters.AddWithValue(
-            "$driveId",
-            driveEntryId.HasValue ? driveEntryId.Value.ToByteArray() : DBNull.Value);
+            "$driveName",
+            driveName is null ? DBNull.Value : driveName);
 
         command.Parameters.AddWithValue(
             "$search",
@@ -133,79 +118,91 @@ public sealed class InventoryDatabase
         return categories;
     }
 
-    public async Task<IReadOnlyList<CategoryDrive>> GetCategoryDrivesAsync(
-        Guid categoryId)
+    public async Task<IReadOnlyList<string>> GetDriveNamesAsync(
+        Guid? categoryId = null)
     {
-        var drives = new List<CategoryDrive>();
+        var drives = new List<string>();
 
         await using var connection = new SqliteConnection(_connectionString);
         await connection.OpenAsync();
 
         var command = connection.CreateCommand();
         command.CommandText = """
-                              SELECT id, name, available_space, insertion_time
+                              SELECT DISTINCT name
                               FROM drive_entries
-                              WHERE category_id = $categoryId
+                              WHERE ($categoryId IS NULL OR category_id = $categoryId)
                               ORDER BY name COLLATE NOCASE;
                               """;
 
-        command.Parameters.AddWithValue("$categoryId", categoryId.ToByteArray());
+        command.Parameters.AddWithValue(
+            "$categoryId",
+            categoryId.HasValue
+                ? categoryId.Value.ToByteArray()
+                : DBNull.Value);
 
         await using var reader = await command.ExecuteReaderAsync();
 
         while (await reader.ReadAsync())
         {
-            drives.Add(new CategoryDrive(
-                new Guid((byte[])reader["id"]),
-                reader.GetString(1),
-                reader.GetInt64(2),
-                reader.GetDateTime(3)));
+            drives.Add(reader.GetString(0));
         }
 
         return drives;
     }
 
-    public async Task<IReadOnlyList<InventoryFile>> GetFilesAsync(
-        Guid categoryId,
-        Guid? driveEntryId = null,
-        int limit = 100,
-        int offset = 0)
+    public async Task<IReadOnlyList<FileCategory>> GetCategoriesForDriveAsync(
+        string driveName)
     {
-        var files = new List<InventoryFile>();
+        var categories = new List<FileCategory>();
 
         await using var connection = new SqliteConnection(_connectionString);
         await connection.OpenAsync();
 
         var command = connection.CreateCommand();
         command.CommandText = """
-                              SELECT f.path, f.weight, d.name
-                              FROM file_entries f
-                              JOIN drive_entries d ON d.id = f.drive_id
-                              WHERE d.category_id = $categoryId
-                                AND ($driveId IS NULL OR d.id = $driveId)
-                              LIMIT $limit OFFSET $offset;
+                              SELECT DISTINCT c.id, c.name
+                              FROM file_categories c
+                              JOIN drive_entries d ON d.category_id = c.id
+                              WHERE d.name = $driveName
+                              ORDER BY c.name COLLATE NOCASE;
                               """;
 
-        command.Parameters.AddWithValue("$categoryId", categoryId.ToByteArray());
-        command.Parameters.AddWithValue(
-            "$driveId",
-            driveEntryId.HasValue
-                ? driveEntryId.Value.ToByteArray()
-                : DBNull.Value);
-        command.Parameters.AddWithValue("$limit", limit);
-        command.Parameters.AddWithValue("$offset", offset);
+        command.Parameters.AddWithValue("$driveName", driveName);
 
         await using var reader = await command.ExecuteReaderAsync();
 
         while (await reader.ReadAsync())
         {
-            files.Add(new InventoryFile(
-                reader.GetString(0),
-                reader.GetInt64(1),
-                reader.GetString(2)));
+            categories.Add(new FileCategory(
+                new Guid((byte[])reader["id"]),
+                reader.GetString(1)));
         }
 
-        return files;
+        return categories;
+    }
+
+    public async Task<IReadOnlyList<string>> GetDriveNamesAsync()
+    {
+        var drives = new List<string>();
+
+        await using var connection = new SqliteConnection(_connectionString);
+        await connection.OpenAsync();
+
+        var command = connection.CreateCommand();
+        command.CommandText = """
+                              SELECT DISTINCT name
+                              FROM drive_entries
+                              ORDER BY name COLLATE NOCASE;
+                              """;
+
+        await using var reader = await command.ExecuteReaderAsync();
+
+        while (await reader.ReadAsync())
+        {
+            drives.Add(reader.GetString(0));
+        }
+
+        return drives;
     }
 
     public async Task<Guid> GetOrCreateCategoryAsync(string name)
@@ -290,29 +287,6 @@ public sealed class InventoryDatabase
         return id;
     }
 
-    public async Task InsertFileEntryAsync(
-        Guid driveEntryId,
-        FileRecord file)
-    {
-        await using var connection = new SqliteConnection(_connectionString);
-        await connection.OpenAsync();
-
-        var command = connection.CreateCommand();
-        command.CommandText = """
-                              INSERT INTO file_entries (id, drive_id, path, weight)
-                              VALUES ($id, $driveId, $path, $weight);
-                              """;
-
-        command.Parameters.AddWithValue("$id", Guid.NewGuid().ToByteArray());
-        command.Parameters.AddWithValue("$driveId", driveEntryId.ToByteArray());
-        command.Parameters.AddWithValue(
-            "$path",
-            Path.Combine(file.RelativePath, file.Name));
-        command.Parameters.AddWithValue("$weight", file.SizeBytes);
-
-        await command.ExecuteNonQueryAsync();
-    }
-
     public async Task ReplaceFileEntriesAsync(
         Guid driveEntryId,
         long availableSpace,
@@ -376,11 +350,11 @@ public sealed class InventoryDatabase
 
         await transaction.CommitAsync(cancellationToken);
     }
-    
+
     public async Task<IReadOnlyList<InventoryFile>> SearchFilesAsync(
         string? searchText,
         Guid? categoryId = null,
-        Guid? driveEntryId = null,
+        string? driveName = null,
         int limit = 100,
         int offset = 0)
     {
@@ -391,11 +365,12 @@ public sealed class InventoryDatabase
 
         var command = connection.CreateCommand();
         command.CommandText = """
-                              SELECT f.path, f.weight, d.name
+                              SELECT f.path, f.weight, d.name, c.name
                               FROM file_entries f
                               JOIN drive_entries d ON d.id = f.drive_id
+                              JOIN file_categories c ON c.id = d.category_id
                               WHERE ($categoryId IS NULL OR d.category_id = $categoryId)
-                                AND ($driveId IS NULL OR d.id = $driveId)
+                                AND ($driveName IS NULL OR d.name = $driveName)
                                 AND ($search IS NULL OR f.path LIKE $search)
                               LIMIT $limit OFFSET $offset;
                               """;
@@ -405,8 +380,8 @@ public sealed class InventoryDatabase
             categoryId.HasValue ? categoryId.Value.ToByteArray() : DBNull.Value);
 
         command.Parameters.AddWithValue(
-            "$driveId",
-            driveEntryId.HasValue ? driveEntryId.Value.ToByteArray() : DBNull.Value);
+            "$driveName",
+            driveName is null ? DBNull.Value : driveName);
 
         command.Parameters.AddWithValue(
             "$search",
@@ -419,10 +394,14 @@ public sealed class InventoryDatabase
 
         while (await reader.ReadAsync())
         {
+            var path = reader.GetString(0);
+
             files.Add(new InventoryFile(
-                reader.GetString(0),
-                reader.GetInt64(1),
-                reader.GetString(2)));
+                reader.GetString(3),
+                reader.GetString(2),
+                Path.GetDirectoryName(path) ?? "",
+                Path.GetFileName(path),
+                reader.GetInt64(1)));
         }
 
         return files;

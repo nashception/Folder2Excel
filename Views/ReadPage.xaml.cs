@@ -10,12 +10,17 @@ public sealed partial class ReadPage : Page
         ((App)Application.Current).Database;
 
     private IReadOnlyList<FileCategory> _categories = [];
+    private bool _updatingFilters;
 
     private const int PageSize = 100;
     private int _currentOffset;
     private bool _isLoading;
     private long _totalResults;
     private int _currentPage = 1;
+    
+    private sealed record CategoryFilterOption(Guid? Id, string Name);
+
+    private sealed record DriveFilterOption(string? Name, string DisplayName);
 
     public ReadPage()
     {
@@ -25,8 +30,32 @@ public sealed partial class ReadPage : Page
 
     private async Task LoadCategoriesAsync()
     {
-        _categories = await Database.GetCategoriesAsync();
-        CategoriesList.ItemsSource = _categories;
+        _updatingFilters = true;
+
+        try
+        {
+            var categories = await Database.GetCategoriesAsync();
+            var drives = await Database.GetDriveNamesAsync();
+
+            CategoriesList.ItemsSource =
+                new[] { new CategoryFilterOption(null, "All") }
+                    .Concat(categories.Select(c =>
+                        new CategoryFilterOption(c.Id, c.Name)))
+                    .ToList();
+
+            DrivesList.ItemsSource =
+                new[] { new DriveFilterOption(null, "All") }
+                    .Concat(drives.Select(d =>
+                        new DriveFilterOption(d, d)))
+                    .ToList();
+
+            CategoriesList.SelectedIndex = 0;
+            DrivesList.SelectedIndex = 0;
+        }
+        finally
+        {
+            _updatingFilters = false;
+        }
     }
     
     private async Task LoadPageAsync(int page)
@@ -42,8 +71,8 @@ public sealed partial class ReadPage : Page
 
         try
         {
-            var category = CategoriesList.SelectedItem as FileCategory;
-            var drive = DrivesList.SelectedItem as CategoryDrive;
+            var category = CategoriesList.SelectedItem as CategoryFilterOption;
+            var drive = DrivesList.SelectedItem as DriveFilterOption;
 
             _currentPage = page;
             _currentOffset = (page - 1) * PageSize;
@@ -51,7 +80,7 @@ public sealed partial class ReadPage : Page
             var files = await Database.SearchFilesAsync(
                 SearchBox.Text,
                 category?.Id,
-                drive?.Id,
+                drive?.Name,
                 PageSize,
                 _currentOffset);
 
@@ -69,13 +98,35 @@ public sealed partial class ReadPage : Page
         object sender,
         SelectionChangedEventArgs e)
     {
-        if (CategoriesList.SelectedItem is not FileCategory category)
+        if (_updatingFilters)
             return;
 
-        var drives = await Database.GetCategoryDrivesAsync(category.Id);
-        DrivesList.ItemsSource = drives;
+        var category = CategoriesList.SelectedItem as CategoryFilterOption;
 
-        DrivesList.SelectedItem = null;
+        _updatingFilters = true;
+
+        try
+        {
+            var drives = await Database.GetDriveNamesAsync(category?.Id);
+
+            var options = new[]
+                {
+                    new DriveFilterOption(null, "All")
+                }
+                .Concat(drives.Select(d => new DriveFilterOption(d, d)))
+                .ToList();
+
+            var currentDrive = (DrivesList.SelectedItem as DriveFilterOption)?.Name;
+
+            DrivesList.ItemsSource = options;
+
+            var matchingIndex = options.FindIndex(d => d.Name == currentDrive);
+            DrivesList.SelectedIndex = matchingIndex >= 0 ? matchingIndex : 0;
+        }
+        finally
+        {
+            _updatingFilters = false;
+        }
 
         await SearchFilesAsync();
     }
@@ -84,6 +135,39 @@ public sealed partial class ReadPage : Page
         object sender,
         SelectionChangedEventArgs e)
     {
+        if (_updatingFilters)
+            return;
+
+        var drive = DrivesList.SelectedItem as DriveFilterOption;
+
+        _updatingFilters = true;
+
+        try
+        {
+            var categories = drive?.Name is null
+                ? await Database.GetCategoriesAsync()
+                : await Database.GetCategoriesForDriveAsync(drive.Name);
+
+            var options = new[]
+                {
+                    new CategoryFilterOption(null, "All")
+                }
+                .Concat(categories.Select(c =>
+                    new CategoryFilterOption(c.Id, c.Name)))
+                .ToList();
+
+            var currentCategory = (CategoriesList.SelectedItem as CategoryFilterOption)?.Id;
+
+            CategoriesList.ItemsSource = options;
+
+            var matchingIndex = options.FindIndex(c => c.Id == currentCategory);
+            CategoriesList.SelectedIndex = matchingIndex >= 0 ? matchingIndex : 0;
+        }
+        finally
+        {
+            _updatingFilters = false;
+        }
+
         await SearchFilesAsync();
     }
     
@@ -161,18 +245,18 @@ public sealed partial class ReadPage : Page
             _currentPage = 1;
             _currentOffset = 0;
 
-            var category = CategoriesList.SelectedItem as FileCategory;
-            var drive = DrivesList.SelectedItem as CategoryDrive;
+            var category = CategoriesList.SelectedItem as CategoryFilterOption;
+            var drive = DrivesList.SelectedItem as DriveFilterOption;
 
             _totalResults = await Database.CountSearchFilesAsync(
                 SearchBox.Text,
                 category?.Id,
-                drive?.Id);
+                drive?.Name);
 
             var files = await Database.SearchFilesAsync(
                 SearchBox.Text,
                 category?.Id,
-                drive?.Id,
+                drive?.Name,
                 PageSize,
                 _currentOffset);
 

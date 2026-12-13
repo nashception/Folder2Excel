@@ -139,7 +139,7 @@ public sealed partial class ScanPage : Page
                             selectedFolder.Path,
                             progress,
                             cancellationToken,
-                            drive.RootPath,
+                            selectedFolder.Path,
                             files.Count);
 
                         files.AddRange(folderFiles);

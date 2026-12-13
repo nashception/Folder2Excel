@@ -1,9 +1,11 @@
 namespace Folder2Excel.Models;
 
 public sealed record InventoryFile(
-    string Path,
-    long SizeBytes,
-    string DriveName
+    string Category,
+    string DriveName,
+    string Directory,
+    string FileName,
+    long SizeBytes
 )
 {
     public string FormattedSize => FormatFileSize(SizeBytes);
