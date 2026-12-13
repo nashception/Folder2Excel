@@ -1,4 +1,3 @@
-
 <Page
     x:Class="Folder2Excel.Views.MainPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -91,10 +90,45 @@
                             <StackPanel
                                 Grid.Column="1"
                                 Spacing="6">
-                                <TextBlock
-                                    Text="{Binding Name}"
-                                    FontSize="16"
-                                    FontWeight="SemiBold" />
+                                <Grid ColumnSpacing="16" Height="36">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="300" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock
+                                        Text="{Binding Name}"
+                                        FontSize="16"
+                                        FontWeight="SemiBold"
+                                        VerticalAlignment="Center" />
+
+                                    <ScrollViewer
+                                        Grid.Column="1"
+                                        HorizontalScrollBarVisibility="Auto"
+                                        VerticalAlignment="Center"
+                                        VerticalScrollBarVisibility="Disabled">
+
+                                        <ItemsControl ItemsSource="{Binding Folders}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <ToggleButton
+                                                        Content="{Binding Name}"
+                                                        IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                        Margin="0,0,8,0"
+                                                        Padding="8,0"
+                                                        Height="28"
+                                                        VerticalAlignment="Center" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </Grid>
 
                                 <Grid>
                                     <Grid.ColumnDefinitions>

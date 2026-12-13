@@ -1,24 +1,20 @@
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
-using WinRT.Interop;
 using Windows.Storage;
 using Folder2Excel.Models;
 using Folder2Excel.Services;
-using Microsoft.UI;
-using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
+using WinRT.Interop;
 
 namespace Folder2Excel.Views;
 
 public sealed partial class MainPage : Page
 {
     private readonly DriveDiscovery _driveDiscovery = new();
-    private IReadOnlyList<Folder2Excel.Models.DriveEntry> _drives = [];
+    private IReadOnlyList<DriveEntry> _drives = [];
     private readonly FolderPickerService _folderPickerService = new();
     private readonly DriveScanner _driveScanner = new();
     private readonly ExcelExporter _excelExporter = new();
     private CancellationTokenSource? _cancellationTokenSource;
     private readonly DriveIconService _driveIconService = new();
+    private readonly FolderDiscovery _folderDiscovery = new();
 
     public MainPage()
     {
@@ -39,14 +35,33 @@ public sealed partial class MainPage : Page
         UpdateSelectionButton();
     }
 
+    private void LoadFolders()
+    {
+        foreach (var drive in _drives)
+        {
+            drive.Folders.Clear();
+
+            if (!DriveList.SelectedItems.Contains(drive))
+                continue;
+
+            foreach (var folder in _folderDiscovery.GetFolders(drive))
+            {
+                drive.Folders.Add(folder);
+            }
+        }
+    }
+
     private void OnCancelClicked(object sender, RoutedEventArgs e)
     {
         _cancellationTokenSource?.Cancel();
     }
 
-    private void OnDriveSelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void OnDriveSelectionChanged(
+        object sender,
+        SelectionChangedEventArgs e)
     {
         UpdateSelectionButton();
+        LoadFolders();
     }
 
     private async void OnGenerateClicked(object sender, RoutedEventArgs e)
@@ -58,6 +73,17 @@ public sealed partial class MainPage : Page
         if (selectedDrives.Count == 0)
         {
             StatusText.Text = "Please select at least one drive.";
+            return;
+        }
+
+        var selectedFolders = selectedDrives
+            .SelectMany(drive => drive.Folders)
+            .Where(folder => folder.IsSelected)
+            .ToList();
+
+        if (selectedFolders.Count == 0)
+        {
+            StatusText.Text = "Please select at least one folder.";
             return;
         }
 
@@ -87,27 +113,37 @@ public sealed partial class MainPage : Page
                 selectedDrive.IsProcessed = false;
                 selectedDrive.IsScanning = true;
             }
-            
+
             var tasks = selectedDrives.Select(drive =>
             {
-                var progress = new Progress<int>(count =>
-                {
-                    drive.FilesProcessed = count;
-                });
+                var progress = new Progress<int>(count => { drive.FilesProcessed = count; });
 
                 return Task.Run(() =>
                 {
                     var driveName = string.IsNullOrWhiteSpace(drive.VolumeLabel)
                         ? drive.RootPath.TrimEnd(Path.DirectorySeparatorChar)
                         : drive.VolumeLabel;
+                    driveName = string.Concat(
+                        driveName.Select(c =>
+                            Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
 
                     var outputPath = Path.Combine(
                         folder.Path,
                         $"{driveName}_Inventory.xlsx");
 
-                    var files = _driveScanner
-                        .Scan(drive.RootPath, progress, cancellationToken)
-                        .ToList();
+                    var files = new List<FileRecord>();
+
+                    foreach (var selectedFolder in selectedFolders.Where(f => f.Drive == drive))
+                    {
+                        var folderFiles = _driveScanner.Scan(
+                            selectedFolder.Path,
+                            progress,
+                            cancellationToken,
+                            drive.RootPath,
+                            files.Count);
+
+                        files.AddRange(folderFiles);
+                    }
 
                     cancellationToken.ThrowIfCancellationRequested();
 
@@ -138,9 +174,9 @@ public sealed partial class MainPage : Page
 
                     remainingDrives--;
 
-                    StatusText.Text = remainingDrives == 1 
-                            ? "Processing 1 drive..." 
-                            : $"Processing {remainingDrives} drives...";
+                    StatusText.Text = remainingDrives == 1
+                        ? "Processing 1 drive..."
+                        : $"Processing {remainingDrives} drives...";
 
                     return result;
                 }));

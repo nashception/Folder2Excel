@@ -21,8 +21,11 @@ public sealed class DriveScanner
     public IEnumerable<FileRecord> Scan(
         string rootPath,
         IProgress<int>? progress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? relativePathRoot = null,
+        int initialFileCount = 0)
     {
+        relativePathRoot ??= rootPath;
         var directories = Channel.CreateUnbounded<string>(
             new UnboundedChannelOptions
             {
@@ -33,7 +36,7 @@ public sealed class DriveScanner
         var files = new ConcurrentBag<FileRecord>();
 
         var pendingDirectories = 1;
-        var fileCount = 0;
+        var fileCount = initialFileCount;
         long lastProgressReport = Environment.TickCount64;
 
         directories.Writer.TryWrite(rootPath);
@@ -42,7 +45,7 @@ public sealed class DriveScanner
             .Select(_ => Task.Run(async () =>
             {
                 await foreach (var directory in directories.Reader.ReadAllAsync(
-                    cancellationToken))
+                                   cancellationToken))
                 {
                     try
                     {
@@ -50,8 +53,7 @@ public sealed class DriveScanner
                         {
                             RecurseSubdirectories = false,
                             IgnoreInaccessible = true,
-                            ReturnSpecialDirectories = false,
-                            AttributesToSkip = 0
+                            ReturnSpecialDirectories = false
                         };
 
                         var entries = new FileSystemEnumerable<EntryInfo>(
@@ -86,7 +88,7 @@ public sealed class DriveScanner
                             files.Add(new FileRecord(
                                 entry.Name,
                                 Path.GetRelativePath(
-                                    rootPath,
+                                    relativePathRoot,
                                     Path.GetDirectoryName(entry.FullPath)!),
                                 Path.GetExtension(entry.Name),
                                 entry.Length,

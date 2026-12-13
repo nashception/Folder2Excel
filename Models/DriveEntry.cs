@@ -1,6 +1,6 @@
-﻿using Microsoft.UI;
-using Microsoft.UI.Xaml.Media;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
+using Microsoft.UI.Xaml.Media;
 
 namespace Folder2Excel.Models;
 
@@ -13,6 +13,9 @@ public sealed class DriveEntry : INotifyPropertyChanged
     public long TotalSize { get; init; }
     public long AvailableFreeSpace { get; init; }
     public DriveType DriveType { get; init; }
+    public ObservableCollection<FolderEntry> Folders { get; } = [];
+
+    public bool HasFolders => Folders.Count > 0;
     private ImageSource? _icon;
     private int _filesProcessed;
     private bool _isProcessed;
@@ -24,10 +27,12 @@ public sealed class DriveEntry : INotifyPropertyChanged
 
     public string FilesProcessedDescription =>
         $"{FilesProcessed:N0} files found";
+
     public string ProcessingStatus =>
         IsProcessed ? "Completed" :
         IsExporting ? "Exporting" :
         IsScanning ? "Scanning" : "";
+
     public Visibility FilesProcessedVisibility =>
         IsScanning || IsExporting || IsProcessed
             ? Visibility.Visible
@@ -130,7 +135,7 @@ public sealed class DriveEntry : INotifyPropertyChanged
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
-    
+
     public double UsedPercentage =>
         TotalSize > 0
             ? (double)(TotalSize - AvailableFreeSpace) / TotalSize * 100
